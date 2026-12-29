@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GRE 135-Word Mastery Game</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+    border: 1px solid #334155;
+  }
+  .stat strong { color: var(--accent); font-size: 1.05rem; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid #334155;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.95rem;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Flashcard */
+  .card {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: var(--radius);
+    padding: 40px 28px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card-word {
+    font-size: 2.3rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+  .card-hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+  .card-def {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .card-syn {
+    color: var(--accent);
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+  .card-ex {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); }
+  .btn-success { background: var(--success); color: #052e16; }
+  .btn-danger { background: var(--danger); color: #ffffff; }
+
+  /* Quiz */
+  .quiz-box {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .quiz-prompt {
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .quiz-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid #334155;
+    padding: 14px 18px;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #172554; }
+  .opt-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: #dcfce7; }
+  .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fee2e2; }
+  .feedback {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.95rem;
+    min-height: 24px;
+    color: var(--muted);
+  }
+
+  /* Speed Match */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-item {
+    background: var(--surface);
+    border: 2px solid #334155;
+    color: var(--text);
+    padding: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    text-align: left;
+    transition: all 0.12s ease;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+  }
+  .match-item.word { font-weight: 700; font-size: 1.05rem; justify-content: center; }
+  .match-item.selected { border-color: var(--accent); background: #172554; }
+  .match-item.matched { border-color: var(--success); background: rgba(34, 197, 94, 0.18); opacity: 0.55; cursor: default; }
+  .match-item.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.2); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>GRE 135-Word Mastery Game</h1>
+    <p>Active recall, definition drills, synonym lightning, and speed matching.</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat">Score: <strong id="score">0</strong></div>
+    <div class="stat">Streak: <strong id="streak">0</strong></div>
+    <div class="stat">Mastered: <strong id="mastered">0</strong> / 135</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('flash')">Flashcards</button>
+    <button class="tab-btn" onclick="switchTab('quiz')">Definition Quiz</button>
+    <button class="tab-btn" onclick="switchTab('syn')">Synonym Match</button>
+    <button class="tab-btn" onclick="switchTab('match')">Speed Match</button>
+  </div>
+
+  <!-- Flashcards -->
+  <div id="panel-flash" class="panel active">
+    <div class="card" onclick="flipCard()">
+      <div id="card-content"></div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-secondary" onclick="prevCard()">Prev</button>
+      <button class="btn btn-danger" onclick="markCard(false)">Review Again</button>
+      <button class="btn btn-success" onclick="markCard(true)">Got It</button>
+      <button class="btn btn-secondary" onclick="nextCard()">Next</button>
+      <button class="btn btn-primary" onclick="shuffleCards()">Shuffle</button>
+    </div>
+  </div>
+
+  <!-- Definition Quiz -->
+  <div id="panel-quiz" class="panel">
+    <div class="quiz-box">
+      <div class="quiz-prompt" id="quiz-word"></div>
+      <div class="quiz-sub">Pick the best definition</div>
+      <div class="options" id="quiz-options"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="nextQuiz()">Next Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Synonym Match -->
+  <div id="panel-syn" class="panel">
+    <div class="quiz-box">
+      <div class="quiz-prompt" id="syn-word"></div>
+      <div class="quiz-sub">Pick the matching GRE synonym cluster</div>
+      <div class="options" id="syn-options"></div>
+      <div class="feedback" id="syn-feedback"></div>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="nextSyn()">Next Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speed Match -->
+  <div id="panel-match" class="panel">
+    <div class="controls" style="margin-bottom: 14px; margin-top: 0;">
+      <button class="btn btn-primary" onclick="startMatch()">New Round (6 Pairs)</button>
+      <span id="match-timer" style="align-self:center; color: var(--accent); font-weight: 700;">Time: 0.0s</span>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="match-words"></div>
+      <div class="match-col" id="match-defs"></div>
+    </div>
+    <div class="feedback" id="match-feedback"></div>
+  </div>
+</div>
+
+<script>
+const WORDS = [{"word": "didactic", "def": "Intended to teach or instruct, often in a moralizing way.", "syn": "Instructive, pedagogical, preachy, moralistic", "ex": "The novel's didactic ending felt like a lecture."}, {"word": "insipid", "def": "Lacking flavor, vigor, or interest; dull and flat.", "syn": "Vapid, bland, banal, trite", "ex": "Critics panned the insipid script as predictable."}, {"word": "obsequious", "def": "Excessively eager to please or obey; servile.", "syn": "Sycophantic, fawning, servile, subservient", "ex": "His obsequious flattery annoyed the boss."}, {"word": "quixotic", "def": "Exceedingly idealistic; unrealistic and impractical.", "syn": "Idealistic, impractical, utopian, romantic", "ex": "Eliminating traffic overnight was a quixotic plan."}, {"word": "alacrity", "def": "Brisk and cheerful readiness.", "syn": "Eagerness, enthusiasm, willingness, promptness", "ex": "She accepted the promotion with alacrity."}, {"word": "ameliorate", "def": "To make something bad or unsatisfactory better.", "syn": "Improve, mitigate, alleviate, assuage", "ex": "New policies helped ameliorate the housing shortage."}, {"word": "contrite", "def": "Feeling or expressing remorse or penitence.", "syn": "Remorseful, repentant, apologetic, regretful", "ex": "The contrite student apologized after cheating."}, {"word": "demur", "def": "To raise doubts or objections or show reluctance.", "syn": "Object, protest, balk, hesitate", "ex": "When asked to work Sunday, he demurred."}, {"word": "desultory", "def": "Lacking a plan, purpose, or enthusiasm; jumping randomly.", "syn": "Aimless, erratic, haphazard, random", "ex": "His desultory lecture hopped from topic to topic."}, {"word": "diffident", "def": "Modest or shy because of a lack of self-confidence.", "syn": "Shy, timid, bashful, self-effacing", "ex": "She was diffident about speaking on stage."}, {"word": "dilatory", "def": "Slow to act; intended to cause delay.", "syn": "Sluggish, procrastinating, delaying, tardy", "ex": "Dilatory tactics stalled the bill for months."}, {"word": "enervate", "def": "To cause someone to feel drained of energy or vitality.", "syn": "Debilitate, exhaust, sap, weaken", "ex": "The humid heat completely enervated the runners."}, {"word": "pedantic", "def": "Overly concerned with minor details or rules; displaying learning.", "syn": "Dogmatic, fastidious, punctilious, fussy", "ex": "His pedantic nitpicking ruined the discussion."}, {"word": "fanciful", "def": "Over-imaginative and unrealistic.", "syn": "Whimsical, imaginative, visionary, quixotic", "ex": "The child told a fanciful story about flying cats."}, {"word": "panache", "def": "Flamboyant confidence of style or manner.", "syn": "Flair, style, verve, dash", "ex": "He delivered the speech with effortless panache."}, {"word": "prosaic", "def": "Lacking poetic beauty or imagination; dull and commonplace.", "syn": "Dull, mundane, ordinary, pedestrian", "ex": "After the adventure, office work felt prosaic."}, {"word": "affectation", "def": "Artificial behavior or speech designed to impress.", "syn": "Pretension, artifice, pose, mannerism", "ex": "His fake British accent was an obvious affectation."}, {"word": "chauvinistic", "def": "Displaying aggressive or exaggerated patriotism or bias.", "syn": "Jingoistic, partisan, biased, prejudiced", "ex": "The commentator's chauvinistic tone alienated foreign fans."}, {"word": "dissemble", "def": "To conceal one's true motives, feelings, or beliefs.", "syn": "Feign, pretend, disguise, mask", "ex": "She smiled to dissemble her anger."}, {"word": "pertinacious", "def": "Holding firmly to an opinion or a course of action.", "syn": "Stubborn, tenacious, persistent, obstinate", "ex": "The pertinacious reporter refused to drop the story."}, {"word": "probity", "def": "Strong moral principles; honesty and decency.", "syn": "Integrity, rectitude, honesty, uprightness", "ex": "A judge of unquestioned probity cannot be bribed."}, {"word": "tractable", "def": "Easy to control or influence.", "syn": "Docile, manageable, compliant, malleable", "ex": "The new interns proved remarkably tractable."}, {"word": "venal", "def": "Showing susceptibility to bribery; corrupt.", "syn": "Corrupt, mercenary, bribable, dishonest", "ex": "The venal official sold permits for cash."}, {"word": "indolent", "def": "Wanting to avoid activity or exertion; lazy.", "syn": "Lazy, idle, lethargic, slothful", "ex": "He spent an indolent Sunday on the couch."}, {"word": "intransigent", "def": "Refusing to change one's views or agree.", "syn": "Unyielding, stubborn, obstinate, inflexible", "ex": "Both sides remained intransigent, stalling talks."}, {"word": "sedulous", "def": "Showing dedication and diligence.", "syn": "Diligent, assiduous, industrious, thorough", "ex": "Her sedulous prep boosted her GRE score by 15 points."}, {"word": "soporific", "def": "Tending to induce drowsiness or sleep.", "syn": "Somnolent, sleep-inducing, tedious, dull", "ex": "The speaker's soporific monotone put half the room to sleep."}, {"word": "tendentious", "def": "Promoting a particular controversial point of view.", "syn": "Biased, partisan, opinionated, slanted", "ex": "The article was a tendentious attack, not objective journalism."}, {"word": "gainsay", "def": "To deny or contradict a fact or statement.", "syn": "Contradict, deny, dispute, refute", "ex": "Nobody could gainsay the overwhelming DNA evidence."}, {"word": "obviate", "def": "To remove a need or difficulty; prevent.", "syn": "Prevent, preclude, eliminate, forestall", "ex": "The new software obviates manual data entry."}, {"word": "perfidy", "def": "Deceitfulness; untrustworthiness.", "syn": "Treachery, betrayal, duplicity, disloyalty", "ex": "The spy's perfidy shocked the entire agency."}, {"word": "boorish", "def": "Rough and bad-mannered; coarse.", "syn": "Rude, coarse, uncouth, loutish", "ex": "His boorish table manners embarrassed his guests."}, {"word": "brook", "def": "To tolerate or allow something.", "syn": "Tolerate, permit, endure, stomach", "ex": "The sergeant would brook no excuses for being late."}, {"word": "comity", "def": "Courtesy and considerate behavior toward others.", "syn": "Courtesy, civility, harmony, concord", "ex": "Diplomats worked to maintain comity between the nations."}, {"word": "fecund", "def": "Producing an abundance of offspring or new growth.", "syn": "Fertile, productive, prolific, fruitful", "ex": "The river valley's fecund soil yielded massive crops."}, {"word": "impetuous", "def": "Acting quickly and without thought or care.", "syn": "Impulsive, rash, hasty, reckless", "ex": "An impetuous trade wiped out half his gains."}, {"word": "mordant", "def": "Sharp or critical in quality; biting.", "syn": "Caustic, biting, scathing, acerbic", "ex": "The comedian's mordant wit spared no politician."}, {"word": "precarious", "def": "Not securely held; dependent on chance.", "syn": "Uncertain, risky, unstable, perilous", "ex": "The climber balanced on a precarious ledge."}, {"word": "eschew", "def": "To deliberately avoid using; abstain from.", "syn": "Avoid, shun, abstain, forgo", "ex": "Athletes often eschew sugary drinks before a race."}, {"word": "furtive", "def": "Attempting to avoid notice, typically from guilt.", "syn": "Secretive, stealthy, clandestine, sly", "ex": "He cast a furtive glance at the clock during the exam."}, {"word": "portend", "def": "To be a sign or warning of something likely to happen.", "syn": "Foreshadow, presage, augur, forebode", "ex": "Dark clouds portend an approaching storm."}, {"word": "provincial", "def": "Unsophisticated or narrow-minded.", "syn": "Parochial, insular, narrow-minded, rustic", "ex": "Travel cured him of his provincial worldview."}, {"word": "somnolent", "def": "Sleepy; drowsy.", "syn": "Drowsy, sleepy, soporific, lethargic", "ex": "A warm afternoon made the entire class somnolent."}, {"word": "churlish", "def": "Rude in a mean-spirited and surly way.", "syn": "Rude, boorish, surly, grumpy", "ex": "It seemed churlish to refuse a generous gift."}, {"word": "mawkish", "def": "Sentimental in a feeble or sickly way.", "syn": "Saccharine, cloying, mushy, overly sentimental", "ex": "The greeting card was too mawkish for his taste."}, {"word": "obeisance", "def": "Deferential respect or a gesture expressing it.", "syn": "Deference, homage, reverence, submission", "ex": "The knights bowed in obeisance before the king."}, {"word": "cavalier", "def": "Showing a lack of proper concern; offhand.", "syn": "Dismissive, offhand, nonchalant, flippant", "ex": "His cavalier attitude toward safety caused accidents."}, {"word": "hackneyed", "def": "Lacking significance through overuse; unoriginal.", "syn": "Trite, banal, clich\u00e9, stale", "ex": "Avoid hackneyed phrases in your MBA essays."}, {"word": "laconic", "def": "Using very few words.", "syn": "Terse, concise, succinct, pithy", "ex": "His laconic reply was a single word: 'Done.'"}, {"word": "altruistic", "def": "Showing selfless concern for others' well-being.", "syn": "Selfless, benevolent, charitable, generous", "ex": "Volunteering anonymously was a purely altruistic act."}, {"word": "numinous", "def": "Having a strong spiritual or divine quality.", "syn": "Spiritual, divine, mystical, transcendent", "ex": "The ancient cathedral had a quiet, numinous aura."}, {"word": "animus", "def": "Hostility or ill feeling.", "syn": "Hostility, animosity, antagonism, enmity", "ex": "Personal animus poisoned the board meeting."}, {"word": "polymath", "def": "A person of wide-ranging knowledge or learning.", "syn": "Genius, scholar, savant, erudite", "ex": "Da Vinci was a classic polymath spanning art and engineering."}, {"word": "reticent", "def": "Not revealing thoughts or feelings readily.", "syn": "Reserved, taciturn, introverted, guarded", "ex": "He was reticent about discussing his next move."}, {"word": "torpor", "def": "Physical or mental inactivity; lethargy.", "syn": "Lethargy, apathy, sluggishness, inertia", "ex": "A heavy lunch left the team in a state of torpor."}, {"word": "trenchant", "def": "Vigorous or incisive in expression or style.", "syn": "Incisive, sharp, cutting, keen", "ex": "Her trenchant analysis exposed the budget flaw."}, {"word": "umbrage", "def": "Offense or annoyance.", "syn": "Offense, resentment, pique, indignation", "ex": "He took umbrage at the suggestion he was unprepared."}, {"word": "apathy", "def": "Lack of interest, enthusiasm, or concern.", "syn": "Indifference, unconcern, lethargy, torpor", "ex": "Low voter turnout signaled widespread apathy."}, {"word": "apropos", "def": "Very appropriate to a particular situation.", "syn": "Appropriate, pertinent, relevant, fitting", "ex": "Her quote about resilience was completely apropos."}, {"word": "propriety", "def": "Conforming to accepted standards of behavior.", "syn": "Decorum, etiquette, correctness, respectability", "ex": "He handled the tense debate with perfect propriety."}, {"word": "scintillating", "def": "Brilliantly and excitingly clever or skillful.", "syn": "Brilliant, sparkling, dazzling, witty", "ex": "Dinner featured scintillating conversation all evening."}, {"word": "virulent", "def": "Extremely severe, harmful, or bitterly hostile.", "syn": "Toxic, venomous, malignant, hostile", "ex": "A virulent strain of criticism hit the company."}, {"word": "feckless", "def": "Lacking initiative or strength; irresponsible.", "syn": "Ineffective, irresponsible, shiftless, incompetent", "ex": "The feckless manager ignored every deadline."}, {"word": "immure", "def": "To enclose or confine someone against their will.", "syn": "Imprison, confine, incarcerate, cloister", "ex": "Prisoners were immured in the stone fortress."}, {"word": "superfluous", "def": "Unnecessary; more than enough.", "syn": "Excess, redundant, surplus, needless", "ex": "Cut any superfluous sentences from your essay."}, {"word": "vociferous", "def": "Vehement or clamorous; loud.", "syn": "Vocal, outspoken, loud, boisterous", "ex": "Vociferous fans cheered every basket."}, {"word": "dogmatic", "def": "Asserting opinions as absolute truth.", "syn": "Opinionated, doctrinaire, rigid, inflexible", "ex": "Good scientists reject dogmatic thinking."}, {"word": "impugn", "def": "To dispute the truth, validity, or honesty of.", "syn": "Challenge, question, dispute, attack", "ex": "Opponents tried to impugn his integrity."}, {"word": "petulant", "def": "Childishly sulky or bad-tempered.", "syn": "Irritable, peevish, fretful, sulky", "ex": "He made a petulant remark after losing the game."}, {"word": "pithy", "def": "Concise and forcefully expressive.", "syn": "Concise, succinct, terse, laconic", "ex": "She ended with a pithy one-liner that summed it all up."}, {"word": "upbraid", "def": "To find fault with someone; scold.", "syn": "Scold, rebuke, reproach, castigate", "ex": "The coach upbraided the team for sloppy defense."}, {"word": "attenuate", "def": "To reduce the force, effect, or value of.", "syn": "Weaken, reduce, diminish, lessen", "ex": "Thick walls attenuate the sound from the street."}, {"word": "pernicious", "def": "Having a harmful effect, especially gradually.", "syn": "Harmful, destructive, deadly, deleterious", "ex": "Chronic stress has a pernicious effect on health."}, {"word": "prolix", "def": "Using too many words; tediously lengthy.", "syn": "Verbose, wordy, long-winded, rambling", "ex": "The prolix contract could have been half the length."}, {"word": "acolyte", "def": "An assistant or devoted follower.", "syn": "Follower, disciple, assistant, adherent", "ex": "Young investors acted as acolytes of the fund manager."}, {"word": "base", "def": "Without moral principles; ignoble.", "syn": "Ignoble, vile, corrupt, sordid", "ex": "They condemned the scam as a base betrayal."}, {"word": "discomfit", "def": "To make uneasy, embarrassed, or disconcerted.", "syn": "Embarrass, unsettle, fluster, disconcert", "ex": "The sudden question discomfited the unprepared speaker."}, {"word": "ebullient", "def": "Cheerful and full of energy.", "syn": "Exuberant, enthusiastic, buoyant, effervescent", "ex": "She was ebullient after getting her target score."}, {"word": "mendacity", "def": "Untruthfulness; habitual lying.", "syn": "Dishonesty, deceit, duplicity, falsehood", "ex": "The audit uncovered years of financial mendacity."}, {"word": "munificent", "def": "More generous than is usual or necessary.", "syn": "Generous, bountiful, lavish, magnanimous", "ex": "A munificent donation funded the new library wing."}, {"word": "prevaricate", "def": "To speak or act in an evasive way.", "syn": "Evade, equivocate, dodge, lie", "ex": "When asked for numbers, the executive began to prevaricate."}, {"word": "recrudescent", "def": "Breaking out again after inactivity.", "syn": "Recurring, resurgent, reviving, reappearing", "ex": "Inflation proved recrudescent despite rate hikes."}, {"word": "libertine", "def": "One who acts without moral principles or restraint.", "syn": "Hedonist, debauchee, profligate, rake", "ex": "The novel tracks a reckless libertine in 1920s Paris."}, {"word": "providential", "def": "Occurring at a favorable time; opportune.", "syn": "Fortunate, lucky, opportune, timely", "ex": "Finding a spare tire in the trunk was providential."}, {"word": "itinerant", "def": "Traveling from place to place.", "syn": "Nomadic, wandering, peripatetic, roaming", "ex": "An itinerant consultant visits clients across ten states."}, {"word": "supple", "def": "Bending and moving easily; flexible.", "syn": "Flexible, lithe, agile, pliant", "ex": "Daily stretching keeps the joints supple."}, {"word": "histrionic", "def": "Overly theatrical or melodramatic.", "syn": "Theatrical, melodramatic, exaggerated, dramatic", "ex": "Everyone ignored his histrionic reaction to the delay."}, {"word": "obstinate", "def": "Stubbornly refusing to change one's opinion.", "syn": "Stubborn, headstrong, intransigent, obdurate", "ex": "He remained obstinate despite clear evidence."}, {"word": "phlegmatic", "def": "Unemotional and stolidly calm.", "syn": "Calm, unemotional, stoic, impassive", "ex": "A phlegmatic leader stays calm under fire."}, {"word": "glib", "def": "Fluent and smooth but insincere and shallow.", "syn": "Slick, superficial, insincere, facile", "ex": "Voters distrusted his glib, rehearsed promises."}, {"word": "languid", "def": "Slow, relaxed, and lacking physical energy.", "syn": "Lethargic, sluggish, listless, enervated", "ex": "They strolled at a languid pace along the beach."}, {"word": "mollify", "def": "To appease the anger or anxiety of someone.", "syn": "Appease, placate, pacify, assuage", "ex": "A full refund helped mollify the angry customer."}, {"word": "buttress", "def": "To strengthen, support, or reinforce.", "syn": "Reinforce, fortify, bolster, support", "ex": "New data helped buttress the analyst's thesis."}, {"word": "quiescent", "def": "In a state of inactivity or dormancy.", "syn": "Inactive, dormant, latent, quiet", "ex": "The volcano has remained quiescent for decades."}, {"word": "bereft", "def": "Deprived of or lacking something.", "syn": "Deprived, destitute, devoid, lacking", "ex": "The speech was bereft of any concrete solutions."}, {"word": "harangue", "def": "A lengthy and aggressive speech.", "syn": "Tirade, diatribe, rant, lecture", "ex": "He endured a twenty-minute harangue about punctuality."}, {"word": "poise", "def": "Graceful bearing; calm composure.", "syn": "Composure, equanimity, grace, self-possession", "ex": "She answered tough questions with remarkable poise."}, {"word": "lugubrious", "def": "Looking or sounding sad and dismal.", "syn": "Mournful, gloomy, melancholy, somber", "ex": "A lugubrious violin solo closed the film."}, {"word": "cajole", "def": "To persuade through coaxing or flattery.", "syn": "Coax, wheedle, persuade, flatter", "ex": "He tried to cajole his friend into joining the trip."}, {"word": "chary", "def": "Cautiously or suspiciously reluctant.", "syn": "Cautious, wary, circumspect, guarded", "ex": "Investors grew chary of unproven startups."}, {"word": "curmudgeon", "def": "A bad-tempered or surly person.", "syn": "Grouch, grump, crank, misanthrope", "ex": "Behind the curmudgeon act, he was actually generous."}, {"word": "dirge", "def": "A lament or mournful song for the dead.", "syn": "Elegy, lament, requiem, threnody", "ex": "A slow dirge played during the memorial service."}, {"word": "exigent", "def": "Pressing; demanding immediate attention.", "syn": "Urgent, critical, pressing, imperative", "ex": "The exigent deadline required working overnight."}, {"word": "peccadillo", "def": "A small, relatively unimportant offense or sin.", "syn": "Flaw, fault, misdemeanor, indiscretion", "ex": "The press blew a minor peccadillo out of proportion."}, {"word": "abeyance", "def": "A state of temporary disuse or suspension.", "syn": "Suspension, dormancy, intermission, pause", "ex": "The merger was held in abeyance pending approval."}, {"word": "inchoate", "def": "Just begun and not fully formed; rudimentary.", "syn": "Rudimentary, nascent, embryonic, undeveloped", "ex": "At this stage, the startup idea is still inchoate."}, {"word": "quandary", "def": "Perplexity or uncertainty over what to do.", "syn": "Dilemma, predicament, plight, impasse", "ex": "Two great job offers left her in a pleasant quandary."}, {"word": "expatiate", "def": "To speak or write at length or in detail.", "syn": "Elaborate, expand, discourse, ramble", "ex": "The professor loved to expatiate on Roman history."}, {"word": "imbroglio", "def": "An extremely confused or embarrassing situation.", "syn": "Entanglement, mess, predicament, quandary", "ex": "The leaked email triggered a PR imbroglio."}, {"word": "jocund", "def": "Cheerful and lighthearted.", "syn": "Cheerful, jovial, merry, buoyant", "ex": "The reunion had a warm, jocund atmosphere."}, {"word": "nadir", "def": "The lowest point in someone's fortunes.", "syn": "Low point, rock bottom, depths, bottom", "ex": "That losing streak marked the nadir of the season."}, {"word": "cogitate", "def": "To think deeply; meditate or reflect.", "syn": "Ponder, contemplate, reflect, mull", "ex": "He sat quietly to cogitate before answering."}, {"word": "extemporize", "def": "To speak or perform without preparation.", "syn": "Improvise, ad-lib, wing it, extemporise", "ex": "With his notes lost, he had to extemporize the toast."}, {"word": "obdurate", "def": "Stubbornly refusing to change one's opinion.", "syn": "Stubborn, obstinate, intransigent, unyielding", "ex": "The obdurate landlord refused to negotiate rent."}, {"word": "obstreperous", "def": "Noisy and difficult to control.", "syn": "Rowdy, unruly, boisterous, disorderly", "ex": "Security escorted out the obstreperous fan."}, {"word": "slovenly", "def": "Messy and dirty.", "syn": "Untidy, messy, scruffy, unkempt", "ex": "His slovenly appearance clashed with the formal event."}, {"word": "stolid", "def": "Calm, dependable, showing little emotion.", "syn": "Impassive, phlegmatic, unemotional, stoic", "ex": "He remained stolid despite the chaotic news."}, {"word": "temerity", "def": "Excessive confidence or boldness; audacity.", "syn": "Audacity, boldness, nerve, gall", "ex": "He had the temerity to ask for a raise on day one."}, {"word": "abrogate", "def": "To repeal or do away with a law or agreement.", "syn": "Repeal, revoke, rescind, annul", "ex": "The parliament voted to abrogate the outdated treaty."}, {"word": "pastiche", "def": "An artistic work imitating another style or period.", "syn": "Imitation, patchwork, medley, parody", "ex": "The film is a playful pastiche of 1970s noir."}, {"word": "shirk", "def": "To avoid or neglect a duty or responsibility.", "syn": "Avoid, evade, neglect, dodge", "ex": "True leaders never shirk accountability."}, {"word": "sinuous", "def": "Having many curves and turns; winding.", "syn": "Winding, twisting, serpentine, tortuous", "ex": "A sinuous mountain road wound toward the summit."}, {"word": "surfeit", "def": "An excessive amount of something.", "syn": "Excess, surplus, glut, overabundance", "ex": "A surfeit of supply drove prices sharply down."}, {"word": "effrontery", "def": "Insolent or impertinent behavior.", "syn": "Audacity, impudence, nerve, temerity", "ex": "She had the effrontery to blame the victim."}, {"word": "ineluctable", "def": "Unable to be resisted or avoided; inescapable.", "syn": "Inevitable, unavoidable, inescapable, certain", "ex": "Technological change is an ineluctable force."}, {"word": "piquant", "def": "Pleasantly sharp, appetizing, or stimulating.", "syn": "Spicy, zesty, tangy, stimulating", "ex": "A piquant sauce lifted the otherwise plain dish."}, {"word": "turgid", "def": "Swollen; tediously pompous or bombastic.", "syn": "Bombastic, pompous, inflated, swollen", "ex": "Students struggled through the author's turgid prose."}, {"word": "vacuous", "def": "Lacking thought or intelligence; mindless.", "syn": "Empty, vapid, mindless, inane", "ex": "The interview was filled with vacuous clich\u00e9s."}, {"word": "erstwhile", "def": "Former.", "syn": "Former, previous, past, quondam", "ex": "He reunited with his erstwhile rival as a business partner."}, {"word": "artful", "def": "Clever or skillful in a crafty, cunning way.", "syn": "Cunning, crafty, sly, ingenious", "ex": "The artful negotiator steered the deal in her favor."}, {"word": "bromide", "def": "A trite, unoriginal remark meant to soothe.", "syn": "Clich\u00e9, platitude, banality, truism", "ex": "Don't offer empty bromides when someone needs a plan."}, {"word": "cloying", "def": "Excessively sweet, rich, or sentimental.", "syn": "Saccharine, mawkish, sickly-sweet, excessive", "ex": "The frosting was so cloying I couldn't finish a slice."}, {"word": "lassitude", "def": "Physical or mental weariness; lack of energy.", "syn": "Fatigue, lethargy, weariness, torpor", "ex": "A deep lassitude settled over the camp after the march."}, {"word": "pejorative", "def": "Expressing contempt or disapproval.", "syn": "Derogatory, disparaging, belittling, denigrating", "ex": "He used 'amateur' in a clearly pejorative sense."}, {"word": "propitiate", "def": "To win or regain the favor of someone angry.", "syn": "Appease, placate, mollify, conciliate", "ex": "They sent flowers to propitiate their offended host."}];
+let deck = [...WORDS];
+let cardIdx = 0;
+let flipped = false;
+let score = 0;
+let streak = 0;
+let masteredSet = new Set();
+
+function updateStats() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('mastered').textContent = masteredSet.size;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    const names = ['flash', 'quiz', 'syn', 'match'];
+    b.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'quiz' && !document.getElementById('quiz-word').textContent) nextQuiz();
+  if (name === 'syn' && !document.getElementById('syn-word').textContent) nextSyn();
+  if (name === 'match' && !document.getElementById('match-words').children.length) startMatch();
+}
+
+function renderCard() {
+  const item = deck[cardIdx];
+  const el = document.getElementById('card-content');
+  if (!flipped) {
+    el.innerHTML = `<div class="card-word">${item.word}</div><div class="card-hint">Card ${cardIdx + 1} of ${deck.length} • Click to flip</div>`;
+  } else {
+    el.innerHTML = `
+      <div class="card-def">${item.def}</div>
+      <div class="card-syn"><strong>Synonyms:</strong> ${item.syn}</div>
+      <div class="card-ex">"${item.ex}"</div>
+    `;
+  }
+}
+function flipCard() { flipped = !flipped; renderCard(); }
+function nextCard() { cardIdx = (cardIdx + 1) % deck.length; flipped = false; renderCard(); }
+function prevCard() { cardIdx = (cardIdx - 1 + deck.length) % deck.length; flipped = false; renderCard(); }
+function shuffleCards() {
+  deck.sort(() => Math.random() - 0.5);
+  cardIdx = 0; flipped = false; renderCard();
+}
+function markCard(known) {
+  const item = deck[cardIdx];
+  if (known) {
+    masteredSet.add(item.word);
+    score += 5;
+    streak++;
+  } else {
+    masteredSet.delete(item.word);
+    streak = 0;
+  }
+  updateStats();
+  nextCard();
+}
+
+function pickRandom(n, exclude) {
+  const pool = WORDS.filter(w => w.word !== exclude.word);
+  pool.sort(() => Math.random() - 0.5);
+  return pool.slice(0, n);
+}
+
+function nextQuiz() {
+  const target = WORDS[Math.floor(Math.random() * WORDS.length)];
+  const opts = [target, ...pickRandom(3, target)].sort(() => Math.random() - 0.5);
+  document.getElementById('quiz-word').textContent = target.word;
+  document.getElementById('quiz-feedback').textContent = '';
+  const box = document.getElementById('quiz-options');
+  box.innerHTML = '';
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o.def;
+    btn.onclick = () => {
+      Array.from(box.children).forEach(b => b.disabled = true);
+      if (o.word === target.word) {
+        btn.classList.add('correct');
+        score += 10; streak++; masteredSet.add(target.word);
+        document.getElementById('quiz-feedback').textContent = `Correct! Synonyms: ${target.syn}`;
+      } else {
+        btn.classList.add('wrong');
+        streak = 0;
+        Array.from(box.children).find(b => b.textContent === target.def).classList.add('correct');
+        document.getElementById('quiz-feedback').textContent = `Not quite — "${target.word}" means: ${target.def}`;
+      }
+      updateStats();
+    };
+    box.appendChild(btn);
+  });
+}
+
+function nextSyn() {
+  const target = WORDS[Math.floor(Math.random() * WORDS.length)];
+  const opts = [target, ...pickRandom(3, target)].sort(() => Math.random() - 0.5);
+  document.getElementById('syn-word').textContent = target.word;
+  document.getElementById('syn-feedback').textContent = '';
+  const box = document.getElementById('syn-options');
+  box.innerHTML = '';
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o.syn;
+    btn.onclick = () => {
+      Array.from(box.children).forEach(b => b.disabled = true);
+      if (o.word === target.word) {
+        btn.classList.add('correct');
+        score += 10; streak++; masteredSet.add(target.word);
+        document.getElementById('syn-feedback').textContent = `Correct! "${target.def}"`;
+      } else {
+        btn.classList.add('wrong');
+        streak = 0;
+        Array.from(box.children).find(b => b.textContent === target.syn).classList.add('correct');
+        document.getElementById('syn-feedback').textContent = `Answer: ${target.syn}`;
+      }
+      updateStats();
+    };
+    box.appendChild(btn);
+  });
+}
+
+let selectedWord = null, selectedDef = null, matchedCount = 0, matchStart = 0, matchInterval = null;
+function startMatch() {
+  clearInterval(matchInterval);
+  const sample = [...WORDS].sort(() => Math.random() - 0.5).slice(0, 6);
+  const wCol = document.getElementById('match-words');
+  const dCol = document.getElementById('match-defs');
+  wCol.innerHTML = ''; dCol.innerHTML = '';
+  document.getElementById('match-feedback').textContent = '';
+  selectedWord = null; selectedDef = null; matchedCount = 0;
+
+  sample.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'match-item word';
+    b.textContent = item.word;
+    b.dataset.word = item.word;
+    b.onclick = () => selectMatch('word', b);
+    wCol.appendChild(b);
+  });
+
+  [...sample].sort(() => Math.random() - 0.5).forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'match-item';
+    b.textContent = item.def;
+    b.dataset.word = item.word;
+    b.onclick = () => selectMatch('def', b);
+    dCol.appendChild(b);
+  });
+
+  matchStart = Date.now();
+  matchInterval = setInterval(() => {
+    document.getElementById('match-timer').textContent = `Time: ${((Date.now() - matchStart)/1000).toFixed(1)}s`;
+  }, 100);
+}
+
+function selectMatch(type, el) {
+  if (el.classList.contains('matched')) return;
+  if (type === 'word') {
+    document.querySelectorAll('#match-words .match-item').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedWord = el;
+  } else {
+    document.querySelectorAll('#match-defs .match-item').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDef = el;
+  }
+  if (selectedWord && selectedDef) {
+    if (selectedWord.dataset.word === selectedDef.dataset.word) {
+      selectedWord.classList.remove('selected'); selectedDef.classList.remove('selected');
+      selectedWord.classList.add('matched'); selectedDef.classList.add('matched');
+      masteredSet.add(selectedWord.dataset.word);
+      score += 10; streak++; matchedCount++;
+      updateStats();
+      if (matchedCount === 6) {
+        clearInterval(matchInterval);
+        const t = ((Date.now() - matchStart)/1000).toFixed(1);
+        document.getElementById('match-feedback').textContent = `Round cleared in ${t}s!`;
+      }
+    } else {
+      const w = selectedWord, d = selectedDef;
+      w.classList.add('wrong'); d.classList.add('wrong');
+      streak = 0; updateStats();
+      setTimeout(() => {
+        w.classList.remove('wrong', 'selected');
+        d.classList.remove('wrong', 'selected');
+      }, 400);
+    }
+    selectedWord = null; selectedDef = null;
+  }
+}
+
+renderCard();
+updateStats();
+</script>
+</body>
+</html>
