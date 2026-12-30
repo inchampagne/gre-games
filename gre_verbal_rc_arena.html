@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>GRE Verbal RC Arena — V156 → V163+</title><style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  header h1 {
+    font-size: clamp(1.35rem, 4vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  header .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  /* Top Stats Bar */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.success { color: var(--success); }
+  .stat-value.warning { color: var(--warning); }
+
+  /* Collapsible Accuracy Bar */
+  .accuracy-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .accuracy-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .accuracy-toggle:hover { background: var(--surface-2); }
+
+  .accuracy-body {
+    display: none;
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .accuracy-body.open { display: block; }
+
+  .cat-bar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 16px;
+    margin-top: 12px;
+  }
+
+  .cat-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+
+  .cat-bar-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+
+  .cat-bar-head strong { color: var(--text); }
+
+  .track {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+    background: var(--accent);
+  }
+
+  .fill.good { background: var(--success); }
+  .fill.mid { background: var(--warning); }
+  .fill.low { background: var(--danger); }
+
+  .panel-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Filter Pills */
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filters::-webkit-scrollbar { height: 4px; }
+  .filters::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .pill {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-height: 40px;
+  }
+
+  .pill:hover { color: var(--text); border-color: var(--accent); }
+  .pill.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+
+  .pill.qc-pill.active {
+    background: var(--warning);
+    color: #0f172a;
+    border-color: var(--warning);
+  }
+
+  /* Question Card */
+  .arena-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .badge.cat { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+  .badge.diff-2, .badge.diff-3 { color: var(--success); border-color: rgba(34, 197, 94, 0.35); }
+  .badge.diff-4 { color: var(--warning); border-color: rgba(245, 158, 11, 0.4); }
+  .badge.diff-5 { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); }
+  .badge.fmt { color: #cbd5e1; }
+
+  /* 2:00 Hard-Stop Timer */
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--success);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+  }
+
+  .timer-pill.amber {
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--warning);
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+
+  .timer-pill.danger {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+    border-color: var(--danger);
+    animation: pulseRed 1.1s infinite;
+  }
+
+  @keyframes pulseRed {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  }
+
+  .hard-stop-banner {
+    display: none;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid var(--danger);
+    color: #fecaca;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .hard-stop-banner.visible { display: block; }
+
+  .prompt-text {
+    font-size: 1.06rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .prompt-text strong { color: #e2e8f0; }
+
+  /* QC Columns */
+  .qc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .qc-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .qc-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .qc-expr {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 1.08rem;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* Peek Formula Box */
+  .peek-box {
+    display: none;
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px dashed rgba(56, 189, 248, 0.55);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    color: #bae6fd;
+  }
+
+  .peek-box.visible { display: block; }
+  .peek-box .peek-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  /* Options */
+  .options-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: 11px;
+    text-align: left;
+    font-size: 0.97rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 48px;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #172554;
+  }
+
+  .opt-btn:disabled { cursor: default; }
+
+  .opt-key {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .opt-btn.correct {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: var(--success);
+    color: #dcfce7;
+  }
+
+  .opt-btn.correct .opt-key {
+    background: var(--success);
+    color: #052e16;
+    border-color: var(--success);
+  }
+
+  .opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: var(--danger);
+    color: #fee2e2;
+  }
+
+  .opt-btn.wrong .opt-key {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  /* Numeric Entry */
+  .numeric-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .numeric-input {
+    flex: 1 1 180px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 1.08rem;
+    color: var(--text);
+    outline: none;
+    min-height: 48px;
+  }
+
+  .numeric-input:focus { border-color: var(--accent); }
+  .numeric-input.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.12); }
+  .numeric-input.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+
+  /* Controls Row */
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .controls-left, .controls-right {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    min-height: 44px;
+  }
+
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+  .btn-danger-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px 0;
+  }
+  .btn-danger-link:hover { color: var(--danger); }
+
+  /* Solution Drawer */
+  .solution-box {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .solution-box.visible { display: block; }
+
+  .sol-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .sol-status {
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  .sol-status.correct { color: var(--success); }
+  .sol-status.wrong { color: var(--danger); }
+  .sol-status.revealed { color: var(--warning); }
+
+  .sol-group-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .sol-formula {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 0.98rem;
+    color: #bae6fd;
+    margin-bottom: 10px;
+  }
+
+  .sol-trap {
+    background: rgba(245, 158, 11, 0.12);
+    border-left: 3px solid var(--warning);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: #fde68a;
+    margin-bottom: 10px;
+  }
+
+  .sol-steps {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.55;
+  }
+
+  .sol-steps ol {
+    padding-left: 18px;
+    margin-top: 6px;
+  }
+
+  .sol-steps li { margin-bottom: 4px; }
+
+  .confirm-inline {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #fecaca;
+  }
+  .confirm-inline.visible { display: inline-flex; }
+
+  @media (max-width: 620px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .qc-grid { grid-template-columns: 1fr; }
+    .cat-bar-grid { grid-template-columns: 1fr; }
+    .arena-card { padding: 16px; }
+  }
+
+.mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mode-pill{flex:1;min-width:100px;padding:12px 8px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;cursor:pointer;font-size:.92rem}
+.mode-pill.active{background:var(--accent);color:#082f49;border-color:var(--accent)}
+#mode-note{color:var(--muted);font-size:.88rem;margin-bottom:12px;text-align:center}
+.progress-track{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:12px;border:1px solid var(--border)}
+#progress-fill{height:100%;width:0;background:var(--success);transition:width .3s}
+.opt-btn.selected{border-color:var(--accent);background:rgba(56,189,248,.15)}
+#passage-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px;max-height:46vh;overflow-y:auto}
+#passage-title{font-weight:800;margin-bottom:2px}
+#passage-meta{color:var(--muted);font-size:.8rem;margin-bottom:8px}
+#passage-text{font-size:.98rem;line-height:1.65}
+#passage-text p{margin-bottom:10px}
+#summary-box{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;text-align:center}
+#summary-box.visible{display:block}
+#summary-title{font-size:1.3rem;font-weight:800;margin-bottom:10px}
+#summary-body{color:var(--muted);margin-bottom:16px;line-height:1.6}
+#som-submit{width:100%;margin-top:10px}
+.sol-steps ul{margin:6px 0 6px 18px}
+</style></head>
+<body><div class="container">
+<header><h1>GRE Verbal RC Arena — V156 → V163+</h1><div class="subtitle">10 original passages · 59 questions · Select One or More focus (your 0/2 leak)</div></header>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-label">Score</div><div class="stat-value" id="stat-score">0</div></div>
+<div class="stat-card"><div class="stat-label">Streak</div><div class="stat-value warning" id="stat-streak">0</div></div>
+<div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-value" id="stat-acc">0%</div></div>
+<div class="stat-card"><div class="stat-label">Avg Time</div><div class="stat-value" id="stat-avg">0:00</div></div>
+<div class="stat-card"><div class="stat-label">Mastered</div><div class="stat-value success" id="stat-mastered">0/0</div></div>
+</div>
+<div class="progress-track"><div id="progress-fill"></div></div>
+<div class="accuracy-panel">
+<button class="accuracy-toggle" onclick="toggleBreakdown()"><span>Category Accuracy &amp; Progress</span><span id="breakdown-chevron">Show &#9662;</span></button>
+<div class="accuracy-body" id="breakdown-body"><div class="cat-bar-grid" id="cat-bars"></div>
+<div class="panel-actions"><span id="seen-summary"></span><div>
+<button class="btn-danger-link" id="reset-trigger" onclick="showResetConfirm()">Reset Progress</button>
+<span class="confirm-inline" id="reset-confirm"><span>Clear all stats?</span>
+<button class="btn btn-secondary" style="padding:4px 8px;min-height:28px;font-size:.75rem" onclick="hideResetConfirm()">Cancel</button>
+<button class="btn" style="padding:4px 8px;min-height:28px;font-size:.75rem;background:var(--danger);color:#fff" onclick="resetAllProgress()">Confirm</button>
+</span></div></div></div></div>
+<div class="mode-bar">
+<button class="mode-pill active" data-mode="daily" onclick="startMode('daily')">📅 Daily Challenge</button>
+<button class="mode-pill" data-mode="gate" onclick="startMode('gate')">🚪 Section Gate</button>
+<button class="mode-pill" data-mode="drill" onclick="startMode('drill')">🎯 Weak-Spot Drill</button>
+</div>
+<div id="mode-note"></div>
+<div id="summary-box"><div id="summary-title"></div><div id="summary-body"></div>
+<button class="btn btn-primary" id="summary-btn"></button></div>
+<div class="arena-card" id="arena-card">
+<div class="meta-bar"><div class="badges">
+<span class="badge" id="q-counter"></span><span class="badge cat" id="q-cat"></span>
+<span class="badge diff-3" id="q-diff"></span><span class="badge fmt" id="q-fmt"></span></div>
+<div class="timer-pill" id="timer-pill">&#9201; <span id="timer-text">0:00</span></div></div>
+<div class="hard-stop-banner" id="hard-stop-banner"></div>
+<div id="passage-box" style="display:none"><div id="passage-title"></div><div id="passage-meta"></div><div id="passage-text"></div></div>
+<div class="prompt-text" id="q-prompt"></div>
+<div class="qc-grid" id="qc-grid" style="display:none">
+<div class="qc-box"><div class="qc-title">Quantity A</div><div class="qc-expr" id="qc-a"></div></div>
+<div class="qc-box"><div class="qc-title">Quantity B</div><div class="qc-expr" id="qc-b"></div></div></div>
+<div class="peek-box" id="peek-box"><div class="peek-label">Hint — streak won't increment</div><div id="peek-text"></div></div>
+<div class="options-list" id="options-list"></div>
+<button class="btn btn-primary" id="som-submit" style="display:none" onclick="submitSOM()">Submit Selection</button>
+<div class="numeric-wrap" id="numeric-wrap" style="display:none">
+<input type="text" inputmode="decimal" class="numeric-input" id="numeric-input" placeholder="Enter exact number (e.g. 24 or 3.5)"/>
+<button class="btn btn-primary" id="numeric-submit" onclick="submitNumeric()">Submit</button></div>
+<div class="controls-row"><div class="controls-left">
+<button class="btn btn-ghost" id="btn-peek" onclick="togglePeek()"></button>
+<button class="btn btn-secondary" id="btn-reveal" onclick="revealSolution()">Reveal Solution</button></div>
+<div class="controls-right"><button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Next Question &rarr;</button></div></div>
+<div class="solution-box" id="solution-box">
+<div class="sol-header"><div class="sol-status" id="sol-status"></div><span class="sol-group-tag" id="sol-group"></span></div>
+<div class="sol-formula" id="sol-formula"></div><div class="sol-trap" id="sol-trap"></div>
+<div class="sol-steps" id="sol-steps"></div></div>
+</div></div>
+<script>
+const CONFIG = {"kind": "verbal", "storageKey": "greVerbalRCV1", "peekLabel": "Strategy Peek", "dailyNote": "Daily Challenge: 1 longer + 1 shorter passage, date-seeded. Same set all day; new set tomorrow."};
+const DATA = {"passages": [{"difficulty": 5, "id": "P1", "length": "long", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "The passage presents chemosynthesis, its implications for life elsewhere, the indirect dependence on photosynthesis, and the resulting open question about minimal energy.", "format": "MC", "id": "P1Q1", "optionNotes": ["Too strong; moons are called plausible habitats, not likely hosts.", "Correct: captures discovery, qualification, and open question.", "A detail, not the main idea.", "Not claimed; surface photosynthesis still supplies key oxidants.", "Contradicted: whether such reactions sustain complexity is unknown."], "options": ["Hydrothermal vent ecosystems prove that life on icy moons is likely.", "Vent communities show that ecosystems can run on chemical energy, though Earth's vents still depend indirectly on photosynthesis, raising questions about energy requirements for independent life.", "Tube worms are unique among animals in lacking a mouth and gut.", "Photosynthesis is less important to ocean life than scientists once believed.", "Geochemists have shown that reactions between water and iron-rich rock can sustain complex life."], "prompt": "Which of the following best expresses the main idea of the passage?", "type": "main idea", "passage": "<p>When oceanographers first photographed hydrothermal vents on the Pacific floor in the late 1970s, the dense thickets of tube worms and clams surrounding them posed a puzzle. At depths where no sunlight penetrates, photosynthesis cannot support a food web, yet the biomass near the vents rivaled that of sunlit coastal waters. The explanation, soon confirmed by chemical analyses, was chemosynthesis: bacteria oxidize hydrogen sulfide and other reduced compounds spewing from the vents, using the released energy to fix carbon into sugars. Some of these bacteria live freely in mats on the rocks; others live inside the tissues of tube worms, which lack a mouth and gut altogether and instead supply their symbionts with sulfide and oxygen drawn from the surrounding water.</p><p>The discovery unsettled more than marine biology. If an ecosystem could run entirely on chemical energy from Earth's interior, then the search for life elsewhere need not be confined to planets at a comfortable distance from their stars. Icy moons such as Europa and Enceladus, which appear to harbor oceans beneath frozen crusts, became plausible habitats, provided that water there contacts hot rock and that chemical disequilibria persist. Yet the analogy has limits. Vent communities on Earth still depend indirectly on the sunlit world: the oxygen that tube worms deliver to their bacteria is produced overwhelmingly by photosynthesis at the surface, and the sulfate in seawater is likewise a product of an oxidized ocean. A truly independent biosphere would require a different oxidant, or a metabolism that needs none.</p><p>That qualification has sharpened, rather than dampened, research. Geochemists now ask how much chemical energy a subsurface ocean could generate on its own, through reactions between water and iron-rich rock that release hydrogen. On Earth, such reactions sustain sparse microbial communities in deep aquifers far from any vent. Whether they could sustain anything more complex remains unknown, but the vent ecosystems have at least replaced a certainty with a question: not whether life requires sunlight, but how much energy, and in what chemical form, it minimally requires.</p>", "passageTitle": "Life Without Sunlight", "passageMeta": "science \u00b7 long passage (~337 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 2, "difficulty": 3, "explanation": "Tube worms lack mouth and gut and supply symbiont bacteria with sulfide and oxygen; the bacteria fix carbon.", "format": "MC", "id": "P1Q2", "optionNotes": ["No plankton feeding is mentioned.", "Free-living mats exist, but worms use internal symbionts.", "Correct.", "No dissolved-sugar absorption is described.", "No predation is described."], "options": ["filtering plankton that drifts down from sunlit waters", "grazing on bacterial mats that grow on vent rocks", "housing bacteria that fix carbon using energy from oxidizing sulfide", "absorbing sugars dissolved in vent fluids through their skin", "preying on clams that cluster around the vents"], "prompt": "According to the passage, tube worms obtain nutrition primarily by", "type": "detail", "passage": "<p>When oceanographers first photographed hydrothermal vents on the Pacific floor in the late 1970s, the dense thickets of tube worms and clams surrounding them posed a puzzle. At depths where no sunlight penetrates, photosynthesis cannot support a food web, yet the biomass near the vents rivaled that of sunlit coastal waters. The explanation, soon confirmed by chemical analyses, was chemosynthesis: bacteria oxidize hydrogen sulfide and other reduced compounds spewing from the vents, using the released energy to fix carbon into sugars. Some of these bacteria live freely in mats on the rocks; others live inside the tissues of tube worms, which lack a mouth and gut altogether and instead supply their symbionts with sulfide and oxygen drawn from the surrounding water.</p><p>The discovery unsettled more than marine biology. If an ecosystem could run entirely on chemical energy from Earth's interior, then the search for life elsewhere need not be confined to planets at a comfortable distance from their stars. Icy moons such as Europa and Enceladus, which appear to harbor oceans beneath frozen crusts, became plausible habitats, provided that water there contacts hot rock and that chemical disequilibria persist. Yet the analogy has limits. Vent communities on Earth still depend indirectly on the sunlit world: the oxygen that tube worms deliver to their bacteria is produced overwhelmingly by photosynthesis at the surface, and the sulfate in seawater is likewise a product of an oxidized ocean. A truly independent biosphere would require a different oxidant, or a metabolism that needs none.</p><p>That qualification has sharpened, rather than dampened, research. Geochemists now ask how much chemical energy a subsurface ocean could generate on its own, through reactions between water and iron-rich rock that release hydrogen. On Earth, such reactions sustain sparse microbial communities in deep aquifers far from any vent. Whether they could sustain anything more complex remains unknown, but the vent ecosystems have at least replaced a certainty with a question: not whether life requires sunlight, but how much energy, and in what chemical form, it minimally requires.</p>", "passageTitle": "Life Without Sunlight", "passageMeta": "science \u00b7 long passage (~337 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Earth's vents use photosynthetically produced oxygen and sulfate; a truly independent biosphere would need a different oxidant or none.", "format": "MC", "id": "P1Q3", "optionNotes": ["Sulfide is already used at Earth's vents; not the distinguishing need.", "Correct, directly stated in paragraph 2.", "Opposite of independence from sunlight.", "A crust is mentioned for moons, not as a requirement.", "Already present in vent communities."], "options": ["a source of hydrogen sulfide from hydrothermal vents", "an oxidant not derived from photosynthesis, or a metabolism requiring no oxidant", "access to sunlight for at least part of the year", "a frozen crust to protect it from radiation", "symbiotic relationships between animals and bacteria"], "prompt": "The passage suggests that a biosphere wholly independent of photosynthesis would differ from Earth's vent communities in that it would need", "type": "inference", "passage": "<p>When oceanographers first photographed hydrothermal vents on the Pacific floor in the late 1970s, the dense thickets of tube worms and clams surrounding them posed a puzzle. At depths where no sunlight penetrates, photosynthesis cannot support a food web, yet the biomass near the vents rivaled that of sunlit coastal waters. The explanation, soon confirmed by chemical analyses, was chemosynthesis: bacteria oxidize hydrogen sulfide and other reduced compounds spewing from the vents, using the released energy to fix carbon into sugars. Some of these bacteria live freely in mats on the rocks; others live inside the tissues of tube worms, which lack a mouth and gut altogether and instead supply their symbionts with sulfide and oxygen drawn from the surrounding water.</p><p>The discovery unsettled more than marine biology. If an ecosystem could run entirely on chemical energy from Earth's interior, then the search for life elsewhere need not be confined to planets at a comfortable distance from their stars. Icy moons such as Europa and Enceladus, which appear to harbor oceans beneath frozen crusts, became plausible habitats, provided that water there contacts hot rock and that chemical disequilibria persist. Yet the analogy has limits. Vent communities on Earth still depend indirectly on the sunlit world: the oxygen that tube worms deliver to their bacteria is produced overwhelmingly by photosynthesis at the surface, and the sulfate in seawater is likewise a product of an oxidized ocean. A truly independent biosphere would require a different oxidant, or a metabolism that needs none.</p><p>That qualification has sharpened, rather than dampened, research. Geochemists now ask how much chemical energy a subsurface ocean could generate on its own, through reactions between water and iron-rich rock that release hydrogen. On Earth, such reactions sustain sparse microbial communities in deep aquifers far from any vent. Whether they could sustain anything more complex remains unknown, but the vent ecosystems have at least replaced a certainty with a question: not whether life requires sunlight, but how much energy, and in what chemical form, it minimally requires.</p>", "passageTitle": "Life Without Sunlight", "passageMeta": "science \u00b7 long passage (~337 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "Aquifer microbes show water-rock reactions releasing hydrogen sustain sparse communities far from vents.", "format": "MC", "id": "P1Q4", "optionNotes": ["No such comparison of importance.", "Correct.", "Aquifers support plausibility, not unlikelihood.", "No abundance comparison is made.", "Bacterial oxidation is affirmed throughout."], "options": ["argue that vent ecosystems are less important than aquifer ecosystems", "provide evidence that water-rock reactions can sustain at least some life without vents", "explain why Europa and Enceladus are unlikely to harbor life", "show that hydrogen is more abundant than hydrogen sulfide in the oceans", "challenge the claim that bacteria can oxidize reduced compounds"], "prompt": "The author mentions deep aquifers in the final paragraph primarily in order to", "type": "function", "passage": "<p>When oceanographers first photographed hydrothermal vents on the Pacific floor in the late 1970s, the dense thickets of tube worms and clams surrounding them posed a puzzle. At depths where no sunlight penetrates, photosynthesis cannot support a food web, yet the biomass near the vents rivaled that of sunlit coastal waters. The explanation, soon confirmed by chemical analyses, was chemosynthesis: bacteria oxidize hydrogen sulfide and other reduced compounds spewing from the vents, using the released energy to fix carbon into sugars. Some of these bacteria live freely in mats on the rocks; others live inside the tissues of tube worms, which lack a mouth and gut altogether and instead supply their symbionts with sulfide and oxygen drawn from the surrounding water.</p><p>The discovery unsettled more than marine biology. If an ecosystem could run entirely on chemical energy from Earth's interior, then the search for life elsewhere need not be confined to planets at a comfortable distance from their stars. Icy moons such as Europa and Enceladus, which appear to harbor oceans beneath frozen crusts, became plausible habitats, provided that water there contacts hot rock and that chemical disequilibria persist. Yet the analogy has limits. Vent communities on Earth still depend indirectly on the sunlit world: the oxygen that tube worms deliver to their bacteria is produced overwhelmingly by photosynthesis at the surface, and the sulfate in seawater is likewise a product of an oxidized ocean. A truly independent biosphere would require a different oxidant, or a metabolism that needs none.</p><p>That qualification has sharpened, rather than dampened, research. Geochemists now ask how much chemical energy a subsurface ocean could generate on its own, through reactions between water and iron-rich rock that release hydrogen. On Earth, such reactions sustain sparse microbial communities in deep aquifers far from any vent. Whether they could sustain anything more complex remains unknown, but the vent ecosystems have at least replaced a certainty with a question: not whether life requires sunlight, but how much energy, and in what chemical form, it minimally requires.</p>", "passageTitle": "Life Without Sunlight", "passageMeta": "science \u00b7 long passage (~337 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "function", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1], "difficulty": 4, "explanation": "Oxygen and sulfate are both tied to the sunlit, oxidized ocean; sulfide comes from Earth's interior via vents.", "format": "SOM", "id": "P1Q5", "optionNotes": ["In: oxygen is produced overwhelmingly by surface photosynthesis.", "In: sulfate is a product of an oxidized ocean.", "Out: sulfide is a reduced compound from the vents, not a photosynthesis product."], "options": ["The oxygen delivered by tube worms to their symbiont bacteria", "The sulfate present in seawater", "The hydrogen sulfide spewing from the vents"], "prompt": "According to the passage, which of the following are products or consequences of photosynthesis on which vent communities indirectly depend? Select one or more answer choices.", "type": "detail", "passage": "<p>When oceanographers first photographed hydrothermal vents on the Pacific floor in the late 1970s, the dense thickets of tube worms and clams surrounding them posed a puzzle. At depths where no sunlight penetrates, photosynthesis cannot support a food web, yet the biomass near the vents rivaled that of sunlit coastal waters. The explanation, soon confirmed by chemical analyses, was chemosynthesis: bacteria oxidize hydrogen sulfide and other reduced compounds spewing from the vents, using the released energy to fix carbon into sugars. Some of these bacteria live freely in mats on the rocks; others live inside the tissues of tube worms, which lack a mouth and gut altogether and instead supply their symbionts with sulfide and oxygen drawn from the surrounding water.</p><p>The discovery unsettled more than marine biology. If an ecosystem could run entirely on chemical energy from Earth's interior, then the search for life elsewhere need not be confined to planets at a comfortable distance from their stars. Icy moons such as Europa and Enceladus, which appear to harbor oceans beneath frozen crusts, became plausible habitats, provided that water there contacts hot rock and that chemical disequilibria persist. Yet the analogy has limits. Vent communities on Earth still depend indirectly on the sunlit world: the oxygen that tube worms deliver to their bacteria is produced overwhelmingly by photosynthesis at the surface, and the sulfate in seawater is likewise a product of an oxidized ocean. A truly independent biosphere would require a different oxidant, or a metabolism that needs none.</p><p>That qualification has sharpened, rather than dampened, research. Geochemists now ask how much chemical energy a subsurface ocean could generate on its own, through reactions between water and iron-rich rock that release hydrogen. On Earth, such reactions sustain sparse microbial communities in deep aquifers far from any vent. Whether they could sustain anything more complex remains unknown, but the vent ecosystems have at least replaced a certainty with a question: not whether life requires sunlight, but how much energy, and in what chemical form, it minimally requires.</p>", "passageTitle": "Life Without Sunlight", "passageMeta": "science \u00b7 long passage (~337 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Life Without Sunlight", "topic": "science"}, {"difficulty": 5, "id": "P2", "length": "long", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "Leveling was real 'in principle' and 'even a qualified leveling mattered,' but exclusions and specialization limit it.", "format": "MC", "id": "P2Q1", "optionNotes": ["The author affirms a qualified leveling.", "Correct.", "Romanticizing is explicitly criticized.", "The author engages the claim seriously.", "No alarm is expressed."], "options": ["wholly dismissive", "qualified acceptance", "unreserved enthusiasm", "indifference", "alarm"], "prompt": "The author's attitude toward the claim that coffeehouses leveled social rank is best described as", "type": "attitude/tone", "passage": "<p>When coffeehouses spread through Ottoman cities in the sixteenth century and then, a century later, through London, Paris, and Vienna, authorities repeatedly tried to suppress them. Sultans and kings alike suspected that men who lingered for hours over a cheap, sobering drink, exchanging news and opinions with strangers, were rehearsing sedition. The suspicion was not groundless, but it mistook the mechanism. Coffeehouses rarely hatched conspiracies in any organized sense; their political significance lay instead in normalizing a new kind of conversation, one in which rank was, at least in principle, suspended at the door and arguments were expected to stand or fall on their merits.</p><p>Historians have sometimes romanticized this leveling. Admission was cheap but not free, women were largely excluded from the London houses though not from all Ottoman ones, and the regulars of a given house often shared a trade or faction, so that debate could harden prejudice as readily as dissolve it. Lloyd's coffeehouse, where merchants and underwriters gathered, eventually became an insurance market; other houses served as informal exchanges for shipping news, literary gossip, or party politics. Specialization of this kind cut both ways: it made information circulate faster within a network while narrowing the range of people one was likely to meet.</p><p>Yet even a qualified leveling mattered. Printed pamphlets and newspapers were read aloud in coffeehouses to listeners who could not read themselves, and the ensuing arguments forced authors to anticipate objections from outside their own circles. When governments finally stopped trying to close the houses, it was less because they had been persuaded of the value of free discussion than because the houses had become too useful\u2014as sources of tax revenue, of intelligence about public mood, and of the commercial information on which an expanding fiscal state depended. The coffeehouse thus illustrates a recurring pattern: institutions created for sociability and profit acquire political functions their founders never intended, and states learn to tolerate what they cannot easily replace.</p>", "passageTitle": "Coffeehouses and the Public Sphere", "passageMeta": "history \u00b7 long passage (~325 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "attitude/tone", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 2, "difficulty": 5, "explanation": "The final paragraph says tolerance came from usefulness, not persuasion about free discussion.", "format": "MC", "id": "P2Q2", "optionNotes": ["Explicitly denied as the main reason.", "No organized resistance is mentioned.", "Correct.", "Newspapers amplified debate; not called harmless.", "Religious objections are not discussed."], "options": ["they came to believe free discussion strengthened the state", "coffeehouse patrons organized effective resistance to closure", "the houses had become useful sources of revenue, intelligence, and commercial information", "printed newspapers had made coffeehouse conversation politically harmless", "religious authorities withdrew their objections to coffee"], "prompt": "It can be inferred from the passage that governments ceased suppressing coffeehouses chiefly because", "type": "inference", "passage": "<p>When coffeehouses spread through Ottoman cities in the sixteenth century and then, a century later, through London, Paris, and Vienna, authorities repeatedly tried to suppress them. Sultans and kings alike suspected that men who lingered for hours over a cheap, sobering drink, exchanging news and opinions with strangers, were rehearsing sedition. The suspicion was not groundless, but it mistook the mechanism. Coffeehouses rarely hatched conspiracies in any organized sense; their political significance lay instead in normalizing a new kind of conversation, one in which rank was, at least in principle, suspended at the door and arguments were expected to stand or fall on their merits.</p><p>Historians have sometimes romanticized this leveling. Admission was cheap but not free, women were largely excluded from the London houses though not from all Ottoman ones, and the regulars of a given house often shared a trade or faction, so that debate could harden prejudice as readily as dissolve it. Lloyd's coffeehouse, where merchants and underwriters gathered, eventually became an insurance market; other houses served as informal exchanges for shipping news, literary gossip, or party politics. Specialization of this kind cut both ways: it made information circulate faster within a network while narrowing the range of people one was likely to meet.</p><p>Yet even a qualified leveling mattered. Printed pamphlets and newspapers were read aloud in coffeehouses to listeners who could not read themselves, and the ensuing arguments forced authors to anticipate objections from outside their own circles. When governments finally stopped trying to close the houses, it was less because they had been persuaded of the value of free discussion than because the houses had become too useful\u2014as sources of tax revenue, of intelligence about public mood, and of the commercial information on which an expanding fiscal state depended. The coffeehouse thus illustrates a recurring pattern: institutions created for sociability and profit acquire political functions their founders never intended, and states learn to tolerate what they cannot easily replace.</p>", "passageTitle": "Coffeehouses and the Public Sphere", "passageMeta": "history \u00b7 long passage (~325 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "Lloyd's exemplifies specialization, which sped circulation within networks while narrowing encounters.", "format": "MC", "id": "P2Q3", "optionNotes": ["Gambling is not mentioned.", "Correct.", "Lloyd's is a London example; no Ottoman origin claim.", "No such exclusivity is claimed.", "No tax comparison is made."], "options": ["coffeehouses were often fronts for illegal gambling", "some coffeehouses specialized by trade or interest, with mixed effects on information flow", "insurance markets originated in the Ottoman Empire", "merchants were the only patrons who debated politics", "governments taxed coffeehouses more heavily than taverns"], "prompt": "The example of Lloyd's coffeehouse serves primarily to illustrate that", "type": "function", "passage": "<p>When coffeehouses spread through Ottoman cities in the sixteenth century and then, a century later, through London, Paris, and Vienna, authorities repeatedly tried to suppress them. Sultans and kings alike suspected that men who lingered for hours over a cheap, sobering drink, exchanging news and opinions with strangers, were rehearsing sedition. The suspicion was not groundless, but it mistook the mechanism. Coffeehouses rarely hatched conspiracies in any organized sense; their political significance lay instead in normalizing a new kind of conversation, one in which rank was, at least in principle, suspended at the door and arguments were expected to stand or fall on their merits.</p><p>Historians have sometimes romanticized this leveling. Admission was cheap but not free, women were largely excluded from the London houses though not from all Ottoman ones, and the regulars of a given house often shared a trade or faction, so that debate could harden prejudice as readily as dissolve it. Lloyd's coffeehouse, where merchants and underwriters gathered, eventually became an insurance market; other houses served as informal exchanges for shipping news, literary gossip, or party politics. Specialization of this kind cut both ways: it made information circulate faster within a network while narrowing the range of people one was likely to meet.</p><p>Yet even a qualified leveling mattered. Printed pamphlets and newspapers were read aloud in coffeehouses to listeners who could not read themselves, and the ensuing arguments forced authors to anticipate objections from outside their own circles. When governments finally stopped trying to close the houses, it was less because they had been persuaded of the value of free discussion than because the houses had become too useful\u2014as sources of tax revenue, of intelligence about public mood, and of the commercial information on which an expanding fiscal state depended. The coffeehouse thus illustrates a recurring pattern: institutions created for sociability and profit acquire political functions their founders never intended, and states learn to tolerate what they cannot easily replace.</p>", "passageTitle": "Coffeehouses and the Public Sphere", "passageMeta": "history \u00b7 long passage (~325 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "function", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1, 2], "difficulty": 4, "explanation": "All three qualifications are stated in the second paragraph.", "format": "SOM", "id": "P2Q4", "optionNotes": ["In: cheap but not free.", "In: largely excluded from London houses.", "In: shared trade or faction could harden prejudice."], "options": ["Admission, though cheap, was not free", "Women were largely excluded from London coffeehouses", "Regulars of a house often shared a trade or faction"], "prompt": "According to the passage, which of the following limited the leveling effect of coffeehouses? Select one or more answer choices.", "type": "detail", "passage": "<p>When coffeehouses spread through Ottoman cities in the sixteenth century and then, a century later, through London, Paris, and Vienna, authorities repeatedly tried to suppress them. Sultans and kings alike suspected that men who lingered for hours over a cheap, sobering drink, exchanging news and opinions with strangers, were rehearsing sedition. The suspicion was not groundless, but it mistook the mechanism. Coffeehouses rarely hatched conspiracies in any organized sense; their political significance lay instead in normalizing a new kind of conversation, one in which rank was, at least in principle, suspended at the door and arguments were expected to stand or fall on their merits.</p><p>Historians have sometimes romanticized this leveling. Admission was cheap but not free, women were largely excluded from the London houses though not from all Ottoman ones, and the regulars of a given house often shared a trade or faction, so that debate could harden prejudice as readily as dissolve it. Lloyd's coffeehouse, where merchants and underwriters gathered, eventually became an insurance market; other houses served as informal exchanges for shipping news, literary gossip, or party politics. Specialization of this kind cut both ways: it made information circulate faster within a network while narrowing the range of people one was likely to meet.</p><p>Yet even a qualified leveling mattered. Printed pamphlets and newspapers were read aloud in coffeehouses to listeners who could not read themselves, and the ensuing arguments forced authors to anticipate objections from outside their own circles. When governments finally stopped trying to close the houses, it was less because they had been persuaded of the value of free discussion than because the houses had become too useful\u2014as sources of tax revenue, of intelligence about public mood, and of the commercial information on which an expanding fiscal state depended. The coffeehouse thus illustrates a recurring pattern: institutions created for sociability and profit acquire political functions their founders never intended, and states learn to tolerate what they cannot easily replace.</p>", "passageTitle": "Coffeehouses and the Public Sphere", "passageMeta": "history \u00b7 long passage (~325 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "The closing generalization: institutions for sociability and profit acquire unintended political functions.", "format": "MC", "id": "P2Q5", "optionNotes": ["Conspiracies are explicitly downplayed.", "Correct.", "Rank was suspended only in principle and qualified.", "Tolerance came from usefulness, not principle.", "Pamphlets were read aloud to non-readers, aiding circulation."], "options": ["Their political importance came mainly from organized conspiracies planned within them.", "Their political functions were largely unintended byproducts of sociability and commerce.", "They eliminated the influence of rank on public argument.", "They were tolerated because rulers valued free discussion for its own sake.", "They hindered the circulation of printed material among the illiterate."], "prompt": "The author would most likely agree with which of the following statements about coffeehouses?", "type": "inference", "passage": "<p>When coffeehouses spread through Ottoman cities in the sixteenth century and then, a century later, through London, Paris, and Vienna, authorities repeatedly tried to suppress them. Sultans and kings alike suspected that men who lingered for hours over a cheap, sobering drink, exchanging news and opinions with strangers, were rehearsing sedition. The suspicion was not groundless, but it mistook the mechanism. Coffeehouses rarely hatched conspiracies in any organized sense; their political significance lay instead in normalizing a new kind of conversation, one in which rank was, at least in principle, suspended at the door and arguments were expected to stand or fall on their merits.</p><p>Historians have sometimes romanticized this leveling. Admission was cheap but not free, women were largely excluded from the London houses though not from all Ottoman ones, and the regulars of a given house often shared a trade or faction, so that debate could harden prejudice as readily as dissolve it. Lloyd's coffeehouse, where merchants and underwriters gathered, eventually became an insurance market; other houses served as informal exchanges for shipping news, literary gossip, or party politics. Specialization of this kind cut both ways: it made information circulate faster within a network while narrowing the range of people one was likely to meet.</p><p>Yet even a qualified leveling mattered. Printed pamphlets and newspapers were read aloud in coffeehouses to listeners who could not read themselves, and the ensuing arguments forced authors to anticipate objections from outside their own circles. When governments finally stopped trying to close the houses, it was less because they had been persuaded of the value of free discussion than because the houses had become too useful\u2014as sources of tax revenue, of intelligence about public mood, and of the commercial information on which an expanding fiscal state depended. The coffeehouse thus illustrates a recurring pattern: institutions created for sociability and profit acquire political functions their founders never intended, and states learn to tolerate what they cannot easily replace.</p>", "passageTitle": "Coffeehouses and the Public Sphere", "passageMeta": "history \u00b7 long passage (~325 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Coffeehouses and the Public Sphere", "topic": "history"}, {"difficulty": 5, "id": "P3", "length": "long", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "The passage presents the weak-ties finding, its qualifications, and its policy implication.", "format": "MC", "id": "P3Q1", "optionNotes": ["Reverses the central finding about information.", "Correct.", "Platforms alter, not eliminate, network value.", "Formalization reduces network advantage; no elimination claim.", "Mentoring is an example, not ranked most effective."], "options": ["Close friends are generally more helpful than acquaintances in finding jobs.", "Weak ties often provide novel job information by bridging networks, though strong ties, labor-market structure, and unequal access to bridging ties qualify the finding.", "Digital platforms have made personal networks irrelevant to hiring.", "Formal hiring procedures eliminate inequality of opportunity.", "Mentoring programs are the most effective way to reduce unemployment."], "prompt": "Which of the following best states the main idea of the passage?", "type": "main idea", "passage": "<p>Sociologists have long observed a paradox in how people find jobs. Close friends and family\u2014the ties on which people most rely for emotional support\u2014are often less useful for learning about new openings than casual acquaintances are. The reason is informational redundancy: intimates tend to move in the same circles, hear the same news, and know the same people, whereas acquaintances bridge otherwise separate networks and thus carry information that is genuinely new. In a classic study of professional workers, most of those who found jobs through personal contacts had heard of the opening from someone they saw only occasionally.</p><p>Subsequent research has complicated the picture without overturning it. Weak ties are especially valuable for information, but strong ties may matter more for influence: a close friend is likelier to vouch for an applicant, share tacit knowledge about how to succeed in an interview, or sustain motivation during a long search. The value of a tie also depends on the structure of the labor market. Where hiring is formalized and postings are public, network information confers less advantage; where jobs are filled quietly through referrals, bridging ties can be decisive. Digital platforms have altered the calculus again, making weak ties far easier to maintain in large numbers while possibly diluting the willingness of any one contact to help.</p><p>These findings carry an uncomfortable implication for policies aimed at reducing inequality of opportunity. If access to bridging ties is itself unequally distributed\u2014if the children of professionals inherit networks rich in acquaintances across many industries, while others' networks are dense but narrow\u2014then exhorting individuals to network more may widen the very gaps it aims to close. Interventions that instead create structured encounters across social boundaries, such as mixed-income housing or cross-school mentoring programs, attempt to supply the bridging structure itself rather than merely advising people to exploit whatever structure they happen to have.</p>", "passageTitle": "Weak Ties and Job Finding", "passageMeta": "social science \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 3, "explanation": "Informational redundancy: intimates move in the same circles and hear the same news.", "format": "MC", "id": "P3Q2", "optionNotes": ["Reluctance is not mentioned.", "Correct.", "Same circles, not necessarily same occupation.", "Strong ties are said to help with influence.", "Infrequency describes weak ties, not intimates."], "options": ["are reluctant to share information with close friends", "tend to have access to largely the same information and contacts", "usually work in the same occupation as the job seeker", "lack the influence needed to recommend an applicant", "see the job seeker too infrequently to pass along news"], "prompt": "According to the passage, intimates are often less useful than acquaintances for learning about openings because intimates", "type": "detail", "passage": "<p>Sociologists have long observed a paradox in how people find jobs. Close friends and family\u2014the ties on which people most rely for emotional support\u2014are often less useful for learning about new openings than casual acquaintances are. The reason is informational redundancy: intimates tend to move in the same circles, hear the same news, and know the same people, whereas acquaintances bridge otherwise separate networks and thus carry information that is genuinely new. In a classic study of professional workers, most of those who found jobs through personal contacts had heard of the opening from someone they saw only occasionally.</p><p>Subsequent research has complicated the picture without overturning it. Weak ties are especially valuable for information, but strong ties may matter more for influence: a close friend is likelier to vouch for an applicant, share tacit knowledge about how to succeed in an interview, or sustain motivation during a long search. The value of a tie also depends on the structure of the labor market. Where hiring is formalized and postings are public, network information confers less advantage; where jobs are filled quietly through referrals, bridging ties can be decisive. Digital platforms have altered the calculus again, making weak ties far easier to maintain in large numbers while possibly diluting the willingness of any one contact to help.</p><p>These findings carry an uncomfortable implication for policies aimed at reducing inequality of opportunity. If access to bridging ties is itself unequally distributed\u2014if the children of professionals inherit networks rich in acquaintances across many industries, while others' networks are dense but narrow\u2014then exhorting individuals to network more may widen the very gaps it aims to close. Interventions that instead create structured encounters across social boundaries, such as mixed-income housing or cross-school mentoring programs, attempt to supply the bridging structure itself rather than merely advising people to exploit whatever structure they happen to have.</p>", "passageTitle": "Weak Ties and Job Finding", "passageMeta": "social science \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Access to bridging ties is unequally distributed; inherited rich networks make exhortation benefit the advantaged.", "format": "MC", "id": "P3Q3", "optionNotes": ["Teachability is not discussed.", "Correct.", "No employer penalty is mentioned.", "No such transformation is claimed.", "Platform fees are not mentioned."], "options": ["networking skills cannot be taught", "people with already-advantaged networks can exploit such advice more effectively", "employers penalize applicants who rely on referrals", "weak ties become strong ties when deliberately cultivated", "digital platforms charge fees that poorer job seekers cannot afford"], "prompt": "The passage implies that advising everyone to 'network more' might widen opportunity gaps because", "type": "inference", "passage": "<p>Sociologists have long observed a paradox in how people find jobs. Close friends and family\u2014the ties on which people most rely for emotional support\u2014are often less useful for learning about new openings than casual acquaintances are. The reason is informational redundancy: intimates tend to move in the same circles, hear the same news, and know the same people, whereas acquaintances bridge otherwise separate networks and thus carry information that is genuinely new. In a classic study of professional workers, most of those who found jobs through personal contacts had heard of the opening from someone they saw only occasionally.</p><p>Subsequent research has complicated the picture without overturning it. Weak ties are especially valuable for information, but strong ties may matter more for influence: a close friend is likelier to vouch for an applicant, share tacit knowledge about how to succeed in an interview, or sustain motivation during a long search. The value of a tie also depends on the structure of the labor market. Where hiring is formalized and postings are public, network information confers less advantage; where jobs are filled quietly through referrals, bridging ties can be decisive. Digital platforms have altered the calculus again, making weak ties far easier to maintain in large numbers while possibly diluting the willingness of any one contact to help.</p><p>These findings carry an uncomfortable implication for policies aimed at reducing inequality of opportunity. If access to bridging ties is itself unequally distributed\u2014if the children of professionals inherit networks rich in acquaintances across many industries, while others' networks are dense but narrow\u2014then exhorting individuals to network more may widen the very gaps it aims to close. Interventions that instead create structured encounters across social boundaries, such as mixed-income housing or cross-school mentoring programs, attempt to supply the bridging structure itself rather than merely advising people to exploit whatever structure they happen to have.</p>", "passageTitle": "Weak Ties and Job Finding", "passageMeta": "social science \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "If acquaintance information duplicates intimates' information, the bridging/novelty mechanism fails.", "format": "MC", "id": "P3Q4", "optionNotes": ["Consistent with the passage; does not weaken information claim.", "Correct: negates informational novelty.", "Qualifies where networks matter, not weak-tie novelty.", "Consistent with passage.", "Concerns influence, which passage already grants to strong ties."], "options": ["Many job seekers report that close friends provide emotional support during searches.", "In a large sample, openings learned about through occasional acquaintances were almost always already known to the seeker's close friends.", "Some employers fill positions through formal public postings.", "Digital platforms allow users to maintain hundreds of weak ties.", "Strong ties are more likely than weak ties to vouch for an applicant."], "prompt": "Which of the following, if true, would most weaken the claim that weak ties are especially valuable for job information?", "type": "strengthen/weaken", "passage": "<p>Sociologists have long observed a paradox in how people find jobs. Close friends and family\u2014the ties on which people most rely for emotional support\u2014are often less useful for learning about new openings than casual acquaintances are. The reason is informational redundancy: intimates tend to move in the same circles, hear the same news, and know the same people, whereas acquaintances bridge otherwise separate networks and thus carry information that is genuinely new. In a classic study of professional workers, most of those who found jobs through personal contacts had heard of the opening from someone they saw only occasionally.</p><p>Subsequent research has complicated the picture without overturning it. Weak ties are especially valuable for information, but strong ties may matter more for influence: a close friend is likelier to vouch for an applicant, share tacit knowledge about how to succeed in an interview, or sustain motivation during a long search. The value of a tie also depends on the structure of the labor market. Where hiring is formalized and postings are public, network information confers less advantage; where jobs are filled quietly through referrals, bridging ties can be decisive. Digital platforms have altered the calculus again, making weak ties far easier to maintain in large numbers while possibly diluting the willingness of any one contact to help.</p><p>These findings carry an uncomfortable implication for policies aimed at reducing inequality of opportunity. If access to bridging ties is itself unequally distributed\u2014if the children of professionals inherit networks rich in acquaintances across many industries, while others' networks are dense but narrow\u2014then exhorting individuals to network more may widen the very gaps it aims to close. Interventions that instead create structured encounters across social boundaries, such as mixed-income housing or cross-school mentoring programs, attempt to supply the bridging structure itself rather than merely advising people to exploit whatever structure they happen to have.</p>", "passageTitle": "Weak Ties and Job Finding", "passageMeta": "social science \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "strengthen/weaken", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 2], "difficulty": 4, "explanation": "Strong ties help with influence: vouching, tacit knowledge, motivation. Bridging information is the weak-tie advantage.", "format": "SOM", "id": "P3Q5", "optionNotes": ["In: close friend likelier to vouch.", "Out: bridging separate networks is the weak-tie function.", "In: sustaining motivation is listed."], "options": ["Vouching for an applicant", "Carrying information from otherwise separate networks", "Sustaining motivation during a long search"], "prompt": "According to the passage, strong ties may be more valuable than weak ties for which of the following? Select one or more answer choices.", "type": "detail", "passage": "<p>Sociologists have long observed a paradox in how people find jobs. Close friends and family\u2014the ties on which people most rely for emotional support\u2014are often less useful for learning about new openings than casual acquaintances are. The reason is informational redundancy: intimates tend to move in the same circles, hear the same news, and know the same people, whereas acquaintances bridge otherwise separate networks and thus carry information that is genuinely new. In a classic study of professional workers, most of those who found jobs through personal contacts had heard of the opening from someone they saw only occasionally.</p><p>Subsequent research has complicated the picture without overturning it. Weak ties are especially valuable for information, but strong ties may matter more for influence: a close friend is likelier to vouch for an applicant, share tacit knowledge about how to succeed in an interview, or sustain motivation during a long search. The value of a tie also depends on the structure of the labor market. Where hiring is formalized and postings are public, network information confers less advantage; where jobs are filled quietly through referrals, bridging ties can be decisive. Digital platforms have altered the calculus again, making weak ties far easier to maintain in large numbers while possibly diluting the willingness of any one contact to help.</p><p>These findings carry an uncomfortable implication for policies aimed at reducing inequality of opportunity. If access to bridging ties is itself unequally distributed\u2014if the children of professionals inherit networks rich in acquaintances across many industries, while others' networks are dense but narrow\u2014then exhorting individuals to network more may widen the very gaps it aims to close. Interventions that instead create structured encounters across social boundaries, such as mixed-income housing or cross-school mentoring programs, attempt to supply the bridging structure itself rather than merely advising people to exploit whatever structure they happen to have.</p>", "passageTitle": "Weak Ties and Job Finding", "passageMeta": "social science \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Weak Ties and Job Finding", "topic": "social science"}, {"difficulty": 5, "id": "P4", "length": "long", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "After presenting both pressures, the author proposes accountability for governing choices.", "format": "MC", "id": "P4Q1", "optionNotes": ["Translation is difficult, not declared impossible.", "Correct.", "Epics are examples, not the focus.", "Literal changes are sometimes necessary.", "Prose can evade the choice; opposite."], "options": ["proving that poetry cannot be translated", "defending a middle standard between literalism and unchecked license in translating poetry", "surveying English translations of classical epics", "arguing that translators should never alter literal sense", "explaining why prose is harder to translate than poetry"], "prompt": "The passage is primarily concerned with", "type": "main idea", "passage": "<p>Every translator of poetry confronts a choice that prose translation can often evade: whether to preserve what a poem says or how it sounds. A line's meaning may depend on a pun, a rhyme may yoke two words whose pairing is itself an argument, and a meter may enact the very hesitation the words describe. To render such effects in another language, the translator must frequently change the literal sense, substituting a different image that performs an equivalent function. Critics who compare the result word by word with the original will therefore find 'errors' that are, in fact, the price of fidelity to something other than vocabulary.</p><p>This defense, however, can license too much. If any departure may be justified by appeal to an equivalent effect, then the translator becomes a co-author whose inventions are answerable to nothing checkable. The history of English versions of classical epics is littered with passages in which the translator's own era speaks more loudly than the source: heroic couplets imposed on poems composed in unrhymed lines, contemporary slang inserted to signal liveliness, moralizing additions that soften an alien ethic. Such versions may succeed as poems in their own right while failing as translations, a distinction that matters most when readers have no other access to the original.</p><p>A workable standard lies between literalism and license. The translator owes the reader an account of the governing choices\u2014what formal features were treated as essential, what was sacrificed, and why\u2014so that departures can be judged as interpretations rather than detected as mistakes. Prefaces and notes, often dismissed as scholarly clutter, are thus part of the translation's honesty. They cannot make an unfaithful version faithful, but they can prevent a defensible interpretation from masquerading as the only possible one, and they remind readers that every translation is an argument about what in the original most deserves to survive.</p>", "passageTitle": "The Translator's Dilemma", "passageMeta": "humanities \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Substituting an image for equivalent function can be fidelity; the standard requires disclosed governing choices.", "format": "MC", "id": "P4Q2", "optionNotes": ["Images may be sacrificed for function.", "Correct.", "Smoothness alone is not the criterion.", "Disclosure matters especially without other access, but comparison is not required.", "Word-by-word 'errors' may be the price of fidelity."], "options": ["necessarily a failure, since images are always essential", "potentially defensible, provided the choice is governed and disclosed", "superior to the original if it reads more smoothly", "acceptable only if readers can compare it with the original", "an error that word-by-word comparison would rightly condemn"], "prompt": "The author would most likely regard a translation that changes a poem's central image to preserve its rhyme scheme as", "type": "inference", "passage": "<p>Every translator of poetry confronts a choice that prose translation can often evade: whether to preserve what a poem says or how it sounds. A line's meaning may depend on a pun, a rhyme may yoke two words whose pairing is itself an argument, and a meter may enact the very hesitation the words describe. To render such effects in another language, the translator must frequently change the literal sense, substituting a different image that performs an equivalent function. Critics who compare the result word by word with the original will therefore find 'errors' that are, in fact, the price of fidelity to something other than vocabulary.</p><p>This defense, however, can license too much. If any departure may be justified by appeal to an equivalent effect, then the translator becomes a co-author whose inventions are answerable to nothing checkable. The history of English versions of classical epics is littered with passages in which the translator's own era speaks more loudly than the source: heroic couplets imposed on poems composed in unrhymed lines, contemporary slang inserted to signal liveliness, moralizing additions that soften an alien ethic. Such versions may succeed as poems in their own right while failing as translations, a distinction that matters most when readers have no other access to the original.</p><p>A workable standard lies between literalism and license. The translator owes the reader an account of the governing choices\u2014what formal features were treated as essential, what was sacrificed, and why\u2014so that departures can be judged as interpretations rather than detected as mistakes. Prefaces and notes, often dismissed as scholarly clutter, are thus part of the translation's honesty. They cannot make an unfaithful version faithful, but they can prevent a defensible interpretation from masquerading as the only possible one, and they remind readers that every translation is an argument about what in the original most deserves to survive.</p>", "passageTitle": "The Translator's Dilemma", "passageMeta": "humanities \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "These are cases where the translator's era speaks louder than the source under cover of license.", "format": "MC", "id": "P4Q3", "optionNotes": ["The poems were composed in unrhymed lines.", "Correct.", "Reader preference is not discussed.", "Notes are defended, not impugned.", "No blanket literalism is endorsed."], "options": ["classical epics were originally composed in rhymed couplets", "appeals to equivalent effect can mask the translator's era imposing itself on the source", "readers prefer translations that sound contemporary", "prefaces and notes are usually inaccurate", "literal translation is always preferable for epic poetry"], "prompt": "The examples of heroic couplets, contemporary slang, and moralizing additions are used to show that", "type": "function", "passage": "<p>Every translator of poetry confronts a choice that prose translation can often evade: whether to preserve what a poem says or how it sounds. A line's meaning may depend on a pun, a rhyme may yoke two words whose pairing is itself an argument, and a meter may enact the very hesitation the words describe. To render such effects in another language, the translator must frequently change the literal sense, substituting a different image that performs an equivalent function. Critics who compare the result word by word with the original will therefore find 'errors' that are, in fact, the price of fidelity to something other than vocabulary.</p><p>This defense, however, can license too much. If any departure may be justified by appeal to an equivalent effect, then the translator becomes a co-author whose inventions are answerable to nothing checkable. The history of English versions of classical epics is littered with passages in which the translator's own era speaks more loudly than the source: heroic couplets imposed on poems composed in unrhymed lines, contemporary slang inserted to signal liveliness, moralizing additions that soften an alien ethic. Such versions may succeed as poems in their own right while failing as translations, a distinction that matters most when readers have no other access to the original.</p><p>A workable standard lies between literalism and license. The translator owes the reader an account of the governing choices\u2014what formal features were treated as essential, what was sacrificed, and why\u2014so that departures can be judged as interpretations rather than detected as mistakes. Prefaces and notes, often dismissed as scholarly clutter, are thus part of the translation's honesty. They cannot make an unfaithful version faithful, but they can prevent a defensible interpretation from masquerading as the only possible one, and they remind readers that every translation is an argument about what in the original most deserves to survive.</p>", "passageTitle": "The Translator's Dilemma", "passageMeta": "humanities \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "function", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "Prefaces and notes are 'part of the translation's honesty,' not scholarly clutter.", "format": "MC", "id": "P4Q4", "optionNotes": ["That dismissal is attributed to others.", "Correct.", "They expose, rather than disguise, choices.", "The author actively defends them.", "No hostility."], "options": ["dismissive", "appreciative, as instruments of honesty", "suspicious, as disguises for invention", "indifferent", "hostile"], "prompt": "The author's attitude toward translators' prefaces and notes is best described as", "type": "attitude/tone", "passage": "<p>Every translator of poetry confronts a choice that prose translation can often evade: whether to preserve what a poem says or how it sounds. A line's meaning may depend on a pun, a rhyme may yoke two words whose pairing is itself an argument, and a meter may enact the very hesitation the words describe. To render such effects in another language, the translator must frequently change the literal sense, substituting a different image that performs an equivalent function. Critics who compare the result word by word with the original will therefore find 'errors' that are, in fact, the price of fidelity to something other than vocabulary.</p><p>This defense, however, can license too much. If any departure may be justified by appeal to an equivalent effect, then the translator becomes a co-author whose inventions are answerable to nothing checkable. The history of English versions of classical epics is littered with passages in which the translator's own era speaks more loudly than the source: heroic couplets imposed on poems composed in unrhymed lines, contemporary slang inserted to signal liveliness, moralizing additions that soften an alien ethic. Such versions may succeed as poems in their own right while failing as translations, a distinction that matters most when readers have no other access to the original.</p><p>A workable standard lies between literalism and license. The translator owes the reader an account of the governing choices\u2014what formal features were treated as essential, what was sacrificed, and why\u2014so that departures can be judged as interpretations rather than detected as mistakes. Prefaces and notes, often dismissed as scholarly clutter, are thus part of the translation's honesty. They cannot make an unfaithful version faithful, but they can prevent a defensible interpretation from masquerading as the only possible one, and they remind readers that every translation is an argument about what in the original most deserves to survive.</p>", "passageTitle": "The Translator's Dilemma", "passageMeta": "humanities \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "attitude/tone", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [1, 2], "difficulty": 5, "explanation": "Notes enable judgment and prevent masquerading, but cannot make an unfaithful version faithful.", "format": "SOM", "id": "P4Q5", "optionNotes": ["Out: explicitly denied.", "In: stated purpose of an account of choices.", "In: explicitly stated."], "options": ["Make an unfaithful version faithful", "Allow departures to be judged as interpretations rather than detected as mistakes", "Prevent a defensible interpretation from masquerading as the only possible one"], "prompt": "According to the passage, a translator's preface can do which of the following? Select one or more answer choices.", "type": "detail", "passage": "<p>Every translator of poetry confronts a choice that prose translation can often evade: whether to preserve what a poem says or how it sounds. A line's meaning may depend on a pun, a rhyme may yoke two words whose pairing is itself an argument, and a meter may enact the very hesitation the words describe. To render such effects in another language, the translator must frequently change the literal sense, substituting a different image that performs an equivalent function. Critics who compare the result word by word with the original will therefore find 'errors' that are, in fact, the price of fidelity to something other than vocabulary.</p><p>This defense, however, can license too much. If any departure may be justified by appeal to an equivalent effect, then the translator becomes a co-author whose inventions are answerable to nothing checkable. The history of English versions of classical epics is littered with passages in which the translator's own era speaks more loudly than the source: heroic couplets imposed on poems composed in unrhymed lines, contemporary slang inserted to signal liveliness, moralizing additions that soften an alien ethic. Such versions may succeed as poems in their own right while failing as translations, a distinction that matters most when readers have no other access to the original.</p><p>A workable standard lies between literalism and license. The translator owes the reader an account of the governing choices\u2014what formal features were treated as essential, what was sacrificed, and why\u2014so that departures can be judged as interpretations rather than detected as mistakes. Prefaces and notes, often dismissed as scholarly clutter, are thus part of the translation's honesty. They cannot make an unfaithful version faithful, but they can prevent a defensible interpretation from masquerading as the only possible one, and they remind readers that every translation is an argument about what in the original most deserves to survive.</p>", "passageTitle": "The Translator's Dilemma", "passageMeta": "humanities \u00b7 long passage (~310 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "The Translator's Dilemma", "topic": "humanities"}, {"difficulty": 5, "id": "P5", "length": "long", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "The passage defines two-sided pricing, its antitrust complications, and the dynamic whole-system test.", "format": "MC", "id": "P5Q1", "optionNotes": ["Below-cost pricing may be efficient here.", "Correct.", "'Can tip,' not always.", "No such comparison.", "No profitability comparison."], "options": ["Free digital services should be banned as predatory.", "Two-sided market pricing, where one side may be subsidized, requires antitrust analysis of the whole system over time rather than a single price-cost comparison.", "Network effects always produce a single dominant firm.", "Advertisers benefit more from platforms than users do.", "Payment cards are more profitable than search engines."], "prompt": "Which of the following best expresses the main idea of the passage?", "type": "main idea", "passage": "<p>Digital platforms often give away a service that is costly to provide, charging instead a different group of users whose access to the first group is what they value. A search engine is free to searchers because advertisers pay to reach them; a payment card may reward cardholders because merchants pay fees to accept it. Economists call these two-sided markets, and their pricing logic inverts ordinary intuition: the price charged to one side need not cover the cost of serving that side, and may even be negative, if attracting that side makes the platform sufficiently more valuable to the other.</p><p>This logic complicates antitrust analysis built for one-sided markets. A price below cost, which in a conventional industry might signal predatory intent to drive out rivals and later raise prices, may in a two-sided market simply reflect the optimal balance between sides. Conversely, a platform can exercise market power without raising the price users see\u2014by degrading quality, increasing advertising load, or tightening terms for the paying side in ways that are eventually passed through. Regulators who examine only one side risk both false alarms and missed harms: condemning efficient subsidies as predation, or blessing a 'free' service whose costs are extracted elsewhere in the system.</p><p>None of this implies that platform pricing is benign. Network effects\u2014the tendency of a platform to become more valuable as more people use it\u2014can tip a market toward a single dominant firm, after which the discipline that justified aggressive subsidies weakens. The relevant question is therefore dynamic: does the pricing structure expand participation on both sides in a way rivals could in principle replicate, or does it leverage dominance in one market to foreclose competition in another? Answering requires measuring effects across the whole system over time, a harder task than comparing a single price with a single cost, but the only one matched to how these markets actually work.</p>", "passageTitle": "When Free Is Expensive", "passageMeta": "business \u00b7 long passage (~315 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Market power can be exercised through quality degradation, ad load, or tighter terms rather than price.", "format": "MC", "id": "P5Q2", "optionNotes": ["Lower advertiser prices are not presented as user harm.", "Correct.", "Expansion is the benign pattern.", "Replicability is a sign of competition.", "Subsidy itself may be efficient."], "options": ["charging advertisers less than before", "degrading quality or increasing advertising load", "expanding participation on both sides of the market", "allowing rivals to replicate its pricing structure", "subsidizing the side that advertisers value"], "prompt": "According to the passage, a platform with market power might harm users even while keeping the user-facing price at zero by", "type": "inference", "passage": "<p>Digital platforms often give away a service that is costly to provide, charging instead a different group of users whose access to the first group is what they value. A search engine is free to searchers because advertisers pay to reach them; a payment card may reward cardholders because merchants pay fees to accept it. Economists call these two-sided markets, and their pricing logic inverts ordinary intuition: the price charged to one side need not cover the cost of serving that side, and may even be negative, if attracting that side makes the platform sufficiently more valuable to the other.</p><p>This logic complicates antitrust analysis built for one-sided markets. A price below cost, which in a conventional industry might signal predatory intent to drive out rivals and later raise prices, may in a two-sided market simply reflect the optimal balance between sides. Conversely, a platform can exercise market power without raising the price users see\u2014by degrading quality, increasing advertising load, or tightening terms for the paying side in ways that are eventually passed through. Regulators who examine only one side risk both false alarms and missed harms: condemning efficient subsidies as predation, or blessing a 'free' service whose costs are extracted elsewhere in the system.</p><p>None of this implies that platform pricing is benign. Network effects\u2014the tendency of a platform to become more valuable as more people use it\u2014can tip a market toward a single dominant firm, after which the discipline that justified aggressive subsidies weakens. The relevant question is therefore dynamic: does the pricing structure expand participation on both sides in a way rivals could in principle replicate, or does it leverage dominance in one market to foreclose competition in another? Answering requires measuring effects across the whole system over time, a harder task than comparing a single price with a single cost, but the only one matched to how these markets actually work.</p>", "passageTitle": "When Free Is Expensive", "passageMeta": "business \u00b7 long passage (~315 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Post-exit exploitation plus entry barriers from network effects match the passage's dynamic foreclosure concern.", "format": "MC", "id": "P5Q3", "optionNotes": ["This is the efficient two-sided logic.", "Correct.", "Negative price may be optimal balance.", "Normal two-sided structure.", "Enjoyment does not address competition dynamics."], "options": ["The platform's free side attracts many users whom advertisers value.", "After rivals exit, the platform sharply raises fees to the paying side and degrades quality, and new entrants cannot attract both sides simultaneously.", "The platform charges one side a negative price through rewards.", "Merchants pay fees to accept the platform's payment card.", "Users report that they enjoy the free service."], "prompt": "Which of the following, if true, would most support a regulator's concern that a platform's free service is anticompetitive rather than an efficient subsidy?", "type": "strengthen/weaken", "passage": "<p>Digital platforms often give away a service that is costly to provide, charging instead a different group of users whose access to the first group is what they value. A search engine is free to searchers because advertisers pay to reach them; a payment card may reward cardholders because merchants pay fees to accept it. Economists call these two-sided markets, and their pricing logic inverts ordinary intuition: the price charged to one side need not cover the cost of serving that side, and may even be negative, if attracting that side makes the platform sufficiently more valuable to the other.</p><p>This logic complicates antitrust analysis built for one-sided markets. A price below cost, which in a conventional industry might signal predatory intent to drive out rivals and later raise prices, may in a two-sided market simply reflect the optimal balance between sides. Conversely, a platform can exercise market power without raising the price users see\u2014by degrading quality, increasing advertising load, or tightening terms for the paying side in ways that are eventually passed through. Regulators who examine only one side risk both false alarms and missed harms: condemning efficient subsidies as predation, or blessing a 'free' service whose costs are extracted elsewhere in the system.</p><p>None of this implies that platform pricing is benign. Network effects\u2014the tendency of a platform to become more valuable as more people use it\u2014can tip a market toward a single dominant firm, after which the discipline that justified aggressive subsidies weakens. The relevant question is therefore dynamic: does the pricing structure expand participation on both sides in a way rivals could in principle replicate, or does it leverage dominance in one market to foreclose competition in another? Answering requires measuring effects across the whole system over time, a harder task than comparing a single price with a single cost, but the only one matched to how these markets actually work.</p>", "passageTitle": "When Free Is Expensive", "passageMeta": "business \u00b7 long passage (~315 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "strengthen/weaken", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1], "difficulty": 4, "explanation": "False alarms and missed harms are the two stated risks.", "format": "SOM", "id": "P5Q4", "optionNotes": ["In: false alarm stated.", "In: missed harm stated.", "Out: no such error is mentioned."], "options": ["Condemning efficient subsidies as predation", "Blessing a free service whose costs are extracted elsewhere", "Overestimating the cost of serving the paying side"], "prompt": "According to the passage, regulators who examine only one side of a two-sided market risk which of the following errors? Select one or more answer choices.", "type": "detail", "passage": "<p>Digital platforms often give away a service that is costly to provide, charging instead a different group of users whose access to the first group is what they value. A search engine is free to searchers because advertisers pay to reach them; a payment card may reward cardholders because merchants pay fees to accept it. Economists call these two-sided markets, and their pricing logic inverts ordinary intuition: the price charged to one side need not cover the cost of serving that side, and may even be negative, if attracting that side makes the platform sufficiently more valuable to the other.</p><p>This logic complicates antitrust analysis built for one-sided markets. A price below cost, which in a conventional industry might signal predatory intent to drive out rivals and later raise prices, may in a two-sided market simply reflect the optimal balance between sides. Conversely, a platform can exercise market power without raising the price users see\u2014by degrading quality, increasing advertising load, or tightening terms for the paying side in ways that are eventually passed through. Regulators who examine only one side risk both false alarms and missed harms: condemning efficient subsidies as predation, or blessing a 'free' service whose costs are extracted elsewhere in the system.</p><p>None of this implies that platform pricing is benign. Network effects\u2014the tendency of a platform to become more valuable as more people use it\u2014can tip a market toward a single dominant firm, after which the discipline that justified aggressive subsidies weakens. The relevant question is therefore dynamic: does the pricing structure expand participation on both sides in a way rivals could in principle replicate, or does it leverage dominance in one market to foreclose competition in another? Answering requires measuring effects across the whole system over time, a harder task than comparing a single price with a single cost, but the only one matched to how these markets actually work.</p>", "passageTitle": "When Free Is Expensive", "passageMeta": "business \u00b7 long passage (~315 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "Both exemplify two-sided pricing: free/rewarded side funded by the side seeking access.", "format": "MC", "id": "P5Q5", "optionNotes": ["No monopoly claim for either.", "Correct.", "Overcharging is not asserted.", "Both illustrate the same structure.", "Efficiency is explicitly not guaranteed."], "options": ["argue that both industries are monopolies", "illustrate markets in which one side is subsidized because the other side values access to it", "show that advertisers and merchants are overcharged", "contrast digital with nondigital businesses", "prove that free services are always efficient"], "prompt": "The author mentions search engines and payment cards in the first paragraph primarily to", "type": "function", "passage": "<p>Digital platforms often give away a service that is costly to provide, charging instead a different group of users whose access to the first group is what they value. A search engine is free to searchers because advertisers pay to reach them; a payment card may reward cardholders because merchants pay fees to accept it. Economists call these two-sided markets, and their pricing logic inverts ordinary intuition: the price charged to one side need not cover the cost of serving that side, and may even be negative, if attracting that side makes the platform sufficiently more valuable to the other.</p><p>This logic complicates antitrust analysis built for one-sided markets. A price below cost, which in a conventional industry might signal predatory intent to drive out rivals and later raise prices, may in a two-sided market simply reflect the optimal balance between sides. Conversely, a platform can exercise market power without raising the price users see\u2014by degrading quality, increasing advertising load, or tightening terms for the paying side in ways that are eventually passed through. Regulators who examine only one side risk both false alarms and missed harms: condemning efficient subsidies as predation, or blessing a 'free' service whose costs are extracted elsewhere in the system.</p><p>None of this implies that platform pricing is benign. Network effects\u2014the tendency of a platform to become more valuable as more people use it\u2014can tip a market toward a single dominant firm, after which the discipline that justified aggressive subsidies weakens. The relevant question is therefore dynamic: does the pricing structure expand participation on both sides in a way rivals could in principle replicate, or does it leverage dominance in one market to foreclose competition in another? Answering requires measuring effects across the whole system over time, a harder task than comparing a single price with a single cost, but the only one matched to how these markets actually work.</p>", "passageTitle": "When Free Is Expensive", "passageMeta": "business \u00b7 long passage (~315 words) \u00b7 guide: 5\u20136 min total for passage + questions", "category": "Reading Comp", "group": "function", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "When Free Is Expensive", "topic": "business"}, {"difficulty": 4, "id": "P6", "length": "short", "questions": [{"answerIndex": 1, "difficulty": 3, "explanation": "The dilemma and night-opening solution structure the passage.", "format": "MC", "id": "P6Q1", "optionNotes": ["Growth rate is sacrificed, not increased.", "Correct.", "Acid synthesis details are not given.", "Assumed, not explained.", "Wilting damage is not described."], "options": ["why desert plants grow faster than other plants", "a trade-off leaves face and a nocturnal strategy some desert plants use to manage it", "how organic acids are synthesized in leaves", "why photosynthesis requires sunlight", "how wilting damages leaf tissue"], "prompt": "The passage primarily explains", "type": "main idea", "passage": "<p>A leaf faces a dilemma: the pores, or stomata, through which it takes in carbon dioxide for photosynthesis are also the pores through which it loses water. On a hot, dry day, a plant that keeps its stomata open gains carbon but risks wilting; one that closes them conserves water but starves. Many desert plants resolve the trade-off by opening their stomata only at night, storing carbon dioxide in organic acids until daylight, when the pores shut and photosynthesis proceeds behind closed doors. The strategy sacrifices growth rate, since storage capacity is limited, but in environments where water rather than light is the binding constraint, slow and alive beats fast and desiccated.</p>", "passageTitle": "Closing the Pores", "passageMeta": "science \u00b7 short passage (~112 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "The strategy trades growth rate for water conservation; where water is plentiful and speed matters, the sacrifice buys little.", "format": "MC", "id": "P6Q2", "optionNotes": ["This is where it helps most.", "Correct.", "Cool nights favor night opening.", "Large storage reduces its main cost.", "Abundant night CO2 favors it."], "options": ["water is scarce and light is abundant", "water is plentiful and competition for light rewards rapid growth", "nights are cool and days are hot", "storage capacity in leaf cells is large", "carbon dioxide is abundant at night"], "prompt": "It can be inferred that the nocturnal strategy would be least advantageous where", "type": "inference", "passage": "<p>A leaf faces a dilemma: the pores, or stomata, through which it takes in carbon dioxide for photosynthesis are also the pores through which it loses water. On a hot, dry day, a plant that keeps its stomata open gains carbon but risks wilting; one that closes them conserves water but starves. Many desert plants resolve the trade-off by opening their stomata only at night, storing carbon dioxide in organic acids until daylight, when the pores shut and photosynthesis proceeds behind closed doors. The strategy sacrifices growth rate, since storage capacity is limited, but in environments where water rather than light is the binding constraint, slow and alive beats fast and desiccated.</p>", "passageTitle": "Closing the Pores", "passageMeta": "science \u00b7 short passage (~112 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1], "difficulty": 4, "explanation": "Stomata open at night and CO2 is stored in acids; photosynthesis proceeds in daylight behind closed pores.", "format": "SOM", "id": "P6Q3", "optionNotes": ["In: explicitly stated.", "In: explicitly stated.", "Out: photosynthesis proceeds during daylight."], "options": ["Open their stomata at night", "Store carbon dioxide in organic acids until daylight", "Photosynthesize mainly at night"], "prompt": "According to the passage, desert plants using the described strategy do which of the following? Select one or more answer choices.", "type": "detail", "passage": "<p>A leaf faces a dilemma: the pores, or stomata, through which it takes in carbon dioxide for photosynthesis are also the pores through which it loses water. On a hot, dry day, a plant that keeps its stomata open gains carbon but risks wilting; one that closes them conserves water but starves. Many desert plants resolve the trade-off by opening their stomata only at night, storing carbon dioxide in organic acids until daylight, when the pores shut and photosynthesis proceeds behind closed doors. The strategy sacrifices growth rate, since storage capacity is limited, but in environments where water rather than light is the binding constraint, slow and alive beats fast and desiccated.</p>", "passageTitle": "Closing the Pores", "passageMeta": "science \u00b7 short passage (~112 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 0, "difficulty": 4, "explanation": "It encapsulates the trade-off's resolution when water, not light, binds.", "format": "MC", "id": "P6Q4", "optionNotes": ["Correct.", "No general superiority claim.", "No new mechanism.", "The strategy is presented as successful.", "Water, not light, is binding."], "options": ["summarize why sacrificing growth rate can be advantageous where water is limiting", "argue that desert plants are superior to all other plants", "introduce a new mechanism of water storage", "concede that the nocturnal strategy usually fails", "explain why light is the binding constraint in deserts"], "prompt": "The phrase 'slow and alive beats fast and desiccated' serves to", "type": "function", "passage": "<p>A leaf faces a dilemma: the pores, or stomata, through which it takes in carbon dioxide for photosynthesis are also the pores through which it loses water. On a hot, dry day, a plant that keeps its stomata open gains carbon but risks wilting; one that closes them conserves water but starves. Many desert plants resolve the trade-off by opening their stomata only at night, storing carbon dioxide in organic acids until daylight, when the pores shut and photosynthesis proceeds behind closed doors. The strategy sacrifices growth rate, since storage capacity is limited, but in environments where water rather than light is the binding constraint, slow and alive beats fast and desiccated.</p>", "passageTitle": "Closing the Pores", "passageMeta": "science \u00b7 short passage (~112 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "function", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Closing the Pores", "topic": "science"}, {"difficulty": 4, "id": "P7", "length": "short", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "Roads/storehouses as apparatus of rule, then used by Spaniards, is the central arc.", "format": "MC", "id": "P7Q1", "optionNotes": ["Terrain defeated wheels; a supporting detail.", "Correct.", "No ineffectiveness claim.", "Levies imply obligation, not willingness.", "Spaniards ate from Inca storehouses."], "options": ["Wheeled transport was unknown in the Andes because of rugged terrain.", "The Inca road and storehouse network served as an instrument of governance, one that later aided Spanish conquerors.", "Knotted cords were an ineffective means of recording information.", "Subject communities willingly maintained Inca roads.", "Spanish forces were unable to supply themselves in the Andes."], "prompt": "Which of the following best expresses the main idea of the passage?", "type": "main idea", "passage": "<p>The Inca Empire governed some ten million people across terrain that defeated wheeled transport, yet it moved armies, tribute, and information with remarkable speed. Its instrument was a network of paved roads and suspension bridges, maintained by labor levies from subject communities, along which relay runners carried messages encoded in knotted cords. The system was less a commercial highway than an apparatus of rule: storehouses stocked with grain and cloth stood at intervals, allowing the state to feed armies and relieve famine, but also to make its presence tangible in provinces that might otherwise forget it. When Spanish forces arrived, they marched on Inca roads and ate from Inca storehouses\u2014the empire's own infrastructure easing its conquest.</p>", "passageTitle": "Roads of the Inca", "passageMeta": "history \u00b7 short passage (~116 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "Storehouses made the state's presence tangible where it might be forgotten.", "format": "MC", "id": "P7Q2", "optionNotes": ["Commerce is downplayed; no trade revenue.", "Correct.", "Grain and cloth are stored; no weapons.", "Runner rest is not mentioned.", "Technique display is not mentioned."], "options": ["generated revenue through trade with subject communities", "made state presence tangible in distant provinces", "stored weapons for use against Spanish forces", "allowed runners to rest between relays", "demonstrated the empire's agricultural techniques"], "prompt": "The passage implies that Inca storehouses served a political purpose beyond logistics in that they", "type": "inference", "passage": "<p>The Inca Empire governed some ten million people across terrain that defeated wheeled transport, yet it moved armies, tribute, and information with remarkable speed. Its instrument was a network of paved roads and suspension bridges, maintained by labor levies from subject communities, along which relay runners carried messages encoded in knotted cords. The system was less a commercial highway than an apparatus of rule: storehouses stocked with grain and cloth stood at intervals, allowing the state to feed armies and relieve famine, but also to make its presence tangible in provinces that might otherwise forget it. When Spanish forces arrived, they marched on Inca roads and ate from Inca storehouses\u2014the empire's own infrastructure easing its conquest.</p>", "passageTitle": "Roads of the Inca", "passageMeta": "history \u00b7 short passage (~116 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1], "difficulty": 3, "explanation": "Armies, tribute, and information moved on the roads; terrain defeated wheeled transport.", "format": "SOM", "id": "P7Q3", "optionNotes": ["In: explicitly listed.", "In: explicitly listed.", "Out: wheeled transport was defeated by terrain."], "options": ["Armies", "Tribute", "Wheeled carts"], "prompt": "According to the passage, the Inca road network was used to move which of the following? Select one or more answer choices.", "type": "detail", "passage": "<p>The Inca Empire governed some ten million people across terrain that defeated wheeled transport, yet it moved armies, tribute, and information with remarkable speed. Its instrument was a network of paved roads and suspension bridges, maintained by labor levies from subject communities, along which relay runners carried messages encoded in knotted cords. The system was less a commercial highway than an apparatus of rule: storehouses stocked with grain and cloth stood at intervals, allowing the state to feed armies and relieve famine, but also to make its presence tangible in provinces that might otherwise forget it. When Spanish forces arrived, they marched on Inca roads and ate from Inca storehouses\u2014the empire's own infrastructure easing its conquest.</p>", "passageTitle": "Roads of the Inca", "passageMeta": "history \u00b7 short passage (~116 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 0, "difficulty": 4, "explanation": "The empire's own infrastructure easing its conquest is presented as irony.", "format": "MC", "id": "P7Q4", "optionNotes": ["Correct.", "No moral condemnation is expressed.", "It states what happened, not a counterfactual.", "No techniques are summarized there.", "No evidentiary caveat."], "options": ["an ironic observation about the consequences of imperial infrastructure", "a condemnation of Spanish military tactics", "a speculation about what might have happened without roads", "a summary of Inca engineering techniques", "an admission that the evidence is incomplete"], "prompt": "The final sentence of the passage is best described as", "type": "attitude/tone", "passage": "<p>The Inca Empire governed some ten million people across terrain that defeated wheeled transport, yet it moved armies, tribute, and information with remarkable speed. Its instrument was a network of paved roads and suspension bridges, maintained by labor levies from subject communities, along which relay runners carried messages encoded in knotted cords. The system was less a commercial highway than an apparatus of rule: storehouses stocked with grain and cloth stood at intervals, allowing the state to feed armies and relieve famine, but also to make its presence tangible in provinces that might otherwise forget it. When Spanish forces arrived, they marched on Inca roads and ate from Inca storehouses\u2014the empire's own infrastructure easing its conquest.</p>", "passageTitle": "Roads of the Inca", "passageMeta": "history \u00b7 short passage (~116 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "attitude/tone", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Roads of the Inca", "topic": "history"}, {"difficulty": 5, "id": "P8", "length": "short", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "Systematic nonresponse, limits of size and weighting, is the focus.", "format": "MC", "id": "P8Q1", "optionNotes": ["Persuasion techniques are not discussed.", "Correct.", "Distrust is a mechanism, not the topic.", "No calculation method is given.", "Large samples can be precisely wrong."], "options": ["techniques for persuading reluctant people to take surveys", "why nonresponse can bias survey estimates in ways sample size and demographic weighting may not fix", "the decline of trust in institutions", "how to calculate population totals for weighting", "why large samples are always preferable to small ones"], "prompt": "The passage is primarily concerned with", "type": "main idea", "passage": "<p>Survey researchers worry less about the people who answer their questions than about those who do not. If nonrespondents differ systematically from respondents\u2014in income, in trust of institutions, in the very opinions being measured\u2014then even a large sample yields biased estimates, and enlarging it merely produces a more precise version of the wrong number. Weighting adjustments, which reweight respondents to match known population totals, help only insofar as the variables used for weighting capture the reasons people refused. When refusal is driven by distrust that also shapes answers, no demographic weight can repair the bias, because within every demographic cell the trusting remain overrepresented.</p>", "passageTitle": "The Silent Respondents", "passageMeta": "social science \u00b7 short passage (~104 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Weighting helps only insofar as its variables capture reasons for refusal.", "format": "MC", "id": "P8Q2", "optionNotes": ["Size gives precision, not accuracy.", "Correct.", "That is the case weighting cannot repair.", "Totals must be known population values; self-estimation is not endorsed.", "Income difference alone does not ensure weighting captures refusal reasons."], "options": ["the sample is very large", "the weighting variables capture the reasons people refused to respond", "nonrespondents distrust institutions more than respondents do", "population totals are estimated from the survey itself", "respondents and nonrespondents differ in income"], "prompt": "According to the passage, weighting adjustments are most likely to succeed when", "type": "inference", "passage": "<p>Survey researchers worry less about the people who answer their questions than about those who do not. If nonrespondents differ systematically from respondents\u2014in income, in trust of institutions, in the very opinions being measured\u2014then even a large sample yields biased estimates, and enlarging it merely produces a more precise version of the wrong number. Weighting adjustments, which reweight respondents to match known population totals, help only insofar as the variables used for weighting capture the reasons people refused. When refusal is driven by distrust that also shapes answers, no demographic weight can repair the bias, because within every demographic cell the trusting remain overrepresented.</p>", "passageTitle": "The Silent Respondents", "passageMeta": "social science \u00b7 short passage (~104 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "If nonrespondents resemble respondents on the measured opinions, systematic bias is absent.", "format": "MC", "id": "P8Q3", "optionNotes": ["Size does not fix bias.", "Correct.", "This strengthens the concern.", "Weighting may not repair distrust-driven bias.", "Falling rates heighten concern."], "options": ["The survey achieved a very large sample size.", "Follow-up interviews showed nonrespondents' opinions closely matched respondents' within each demographic group.", "Many nonrespondents cited distrust of institutions as their reason for refusing.", "The researchers applied demographic weighting adjustments.", "Response rates have fallen over the past two decades."], "prompt": "Which of the following, if true, would most weaken the author's concern about nonresponse bias in a particular survey?", "type": "strengthen/weaken", "passage": "<p>Survey researchers worry less about the people who answer their questions than about those who do not. If nonrespondents differ systematically from respondents\u2014in income, in trust of institutions, in the very opinions being measured\u2014then even a large sample yields biased estimates, and enlarging it merely produces a more precise version of the wrong number. Weighting adjustments, which reweight respondents to match known population totals, help only insofar as the variables used for weighting capture the reasons people refused. When refusal is driven by distrust that also shapes answers, no demographic weight can repair the bias, because within every demographic cell the trusting remain overrepresented.</p>", "passageTitle": "The Silent Respondents", "passageMeta": "social science \u00b7 short passage (~104 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "strengthen/weaken", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1, 2], "difficulty": 4, "explanation": "All three are listed in the second sentence.", "format": "SOM", "id": "P8Q4", "optionNotes": ["In: listed.", "In: listed.", "In: listed."], "options": ["Income", "Trust of institutions", "The opinions being measured"], "prompt": "According to the passage, nonrespondents may differ systematically from respondents in which of the following respects? Select one or more answer choices.", "type": "detail", "passage": "<p>Survey researchers worry less about the people who answer their questions than about those who do not. If nonrespondents differ systematically from respondents\u2014in income, in trust of institutions, in the very opinions being measured\u2014then even a large sample yields biased estimates, and enlarging it merely produces a more precise version of the wrong number. Weighting adjustments, which reweight respondents to match known population totals, help only insofar as the variables used for weighting capture the reasons people refused. When refusal is driven by distrust that also shapes answers, no demographic weight can repair the bias, because within every demographic cell the trusting remain overrepresented.</p>", "passageTitle": "The Silent Respondents", "passageMeta": "social science \u00b7 short passage (~104 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "The Silent Respondents", "topic": "social science"}, {"difficulty": 4, "id": "P9", "length": "short", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "Labels direct attention; expertise lies in choosing productive uncertainties.", "format": "MC", "id": "P9Q1", "optionNotes": ["Selection, not maximal facts, is emphasized.", "Correct.", "Reading habits are not discussed.", "Political crisis is a legitimate inclusion.", "No fact is ranked most important."], "options": ["Museum labels should include as many facts as possible.", "Labels interpret works by directing attention, and question-posing labels can reflect genuine curatorial expertise.", "Visitors rarely read museum wall labels.", "Curators should avoid mentioning political context.", "A work's medium is the most important fact about it."], "prompt": "Which of the following best states the main idea of the passage?", "type": "main idea", "passage": "<p>Museum wall labels perform a quiet act of interpretation. By naming a work's maker, date, and medium, a label certifies that the object deserves attention; by choosing which facts to include\u2014a patron's identity, a political crisis, a technical innovation\u2014it tells visitors what kind of attention to pay. Curators who write labels that pose questions rather than deliver conclusions are sometimes accused of abdicating expertise. The accusation mistakes the nature of that expertise, which lies not in settling what a work means but in knowing which uncertainties are productive: which questions, once asked in front of the object, send a visitor back to looking rather than away to the next room.</p>", "passageTitle": "Labels on the Wall", "passageMeta": "humanities \u00b7 short passage (~110 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 2, "difficulty": 5, "explanation": "Expertise is not settling meaning; good labels send visitors back to looking.", "format": "MC", "id": "P9Q2", "optionNotes": ["Patron identity is a valid directing fact.", "Productive questions need not be answerable on the spot.", "Correct.", "These certify attention; not a failure.", "Uncertainty can be productive."], "options": ["mentions the work's patron", "poses a question that visitors cannot answer", "settles the work's meaning so completely that visitors stop looking at the object", "includes the work's date and medium", "acknowledges uncertainty about the work's maker"], "prompt": "The author would most likely consider a label unsuccessful if it", "type": "inference", "passage": "<p>Museum wall labels perform a quiet act of interpretation. By naming a work's maker, date, and medium, a label certifies that the object deserves attention; by choosing which facts to include\u2014a patron's identity, a political crisis, a technical innovation\u2014it tells visitors what kind of attention to pay. Curators who write labels that pose questions rather than deliver conclusions are sometimes accused of abdicating expertise. The accusation mistakes the nature of that expertise, which lies not in settling what a work means but in knowing which uncertainties are productive: which questions, once asked in front of the object, send a visitor back to looking rather than away to the next room.</p>", "passageTitle": "Labels on the Wall", "passageMeta": "humanities \u00b7 short passage (~110 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1, 2], "difficulty": 3, "explanation": "All three examples are given in the second sentence.", "format": "SOM", "id": "P9Q3", "optionNotes": ["In: listed example.", "In: listed example.", "In: listed example."], "options": ["A patron's identity", "A political crisis", "A technical innovation"], "prompt": "According to the passage, a museum label may direct visitors' attention by including which of the following? Select one or more answer choices.", "type": "detail", "passage": "<p>Museum wall labels perform a quiet act of interpretation. By naming a work's maker, date, and medium, a label certifies that the object deserves attention; by choosing which facts to include\u2014a patron's identity, a political crisis, a technical innovation\u2014it tells visitors what kind of attention to pay. Curators who write labels that pose questions rather than deliver conclusions are sometimes accused of abdicating expertise. The accusation mistakes the nature of that expertise, which lies not in settling what a work means but in knowing which uncertainties are productive: which questions, once asked in front of the object, send a visitor back to looking rather than away to the next room.</p>", "passageTitle": "Labels on the Wall", "passageMeta": "humanities \u00b7 short passage (~110 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 0, "difficulty": 4, "explanation": "The author rebuts the abdication accusation and redefines expertise in their favor.", "format": "MC", "id": "P9Q4", "optionNotes": ["Correct.", "The accusation is attributed to others and rejected.", "No amusement is signaled.", "The author takes a clear position.", "No hostility."], "options": ["defensive of their practice", "critical of their abdication", "amused", "uncertain", "hostile"], "prompt": "The author's attitude toward curators who write question-posing labels is best described as", "type": "attitude/tone", "passage": "<p>Museum wall labels perform a quiet act of interpretation. By naming a work's maker, date, and medium, a label certifies that the object deserves attention; by choosing which facts to include\u2014a patron's identity, a political crisis, a technical innovation\u2014it tells visitors what kind of attention to pay. Curators who write labels that pose questions rather than deliver conclusions are sometimes accused of abdicating expertise. The accusation mistakes the nature of that expertise, which lies not in settling what a work means but in knowing which uncertainties are productive: which questions, once asked in front of the object, send a visitor back to looking rather than away to the next room.</p>", "passageTitle": "Labels on the Wall", "passageMeta": "humanities \u00b7 short passage (~110 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "attitude/tone", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Labels on the Wall", "topic": "humanities"}, {"difficulty": 5, "id": "P10", "length": "short", "questions": [{"answerIndex": 1, "difficulty": 4, "explanation": "Inventory as insurance; lean operation exchanges steady cost for disruption exposure, wise only under some conditions.", "format": "MC", "id": "P10Q1", "optionNotes": ["Lean can be safe with independent suppliers.", "Correct.", "No expense ranking is made.", "Single distant source is called a gamble.", "Surges are one of several uncertainties."], "options": ["just-in-time systems should never be adopted", "minimizing inventory transforms rather than eliminates risk, so its wisdom depends on disruption probabilities and supplier structure", "carrying costs are the largest expense most firms face", "single-source supply chains are always more efficient", "demand surges are the main cause of supply disruptions"], "prompt": "The passage primarily argues that", "type": "main idea", "passage": "<p>Just-in-time inventory systems, which minimize stock on hand by synchronizing deliveries with production, are often praised as pure efficiency. The praise overlooks what inventory is for. Stockpiles are a form of insurance: they convert an uncertain future\u2014late shipments, broken machines, surging demand\u2014into a known carrying cost. A firm that strips inventory to the bone has not eliminated risk but transformed it, exchanging a steady, budgetable expense for exposure to disruptions whose costs arrive all at once. Whether the exchange is wise depends on the probability and correlation of disruptions; a supply chain with many independent suppliers can run lean safely, whereas one dependent on a single distant source is gambling that the future will resemble the recent past.</p>", "passageTitle": "Inventory as Insurance", "passageMeta": "business \u00b7 short passage (~118 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "main idea", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 5, "explanation": "Many independent suppliers make lean operation safe; single-source dependence is a gamble.", "format": "MC", "id": "P10Q2", "optionNotes": ["High carrying cost motivates lean but does not make it safe.", "Correct.", "This is the gambling case.", "Recent stability is what the gamble assumes.", "Correlated disruptions increase risk."], "options": ["its carrying costs are high", "it has many independent suppliers", "it depends on a single distant source", "demand has been stable in the recent past", "disruptions are highly correlated across suppliers"], "prompt": "According to the passage, a firm can most safely run lean inventory when", "type": "inference", "passage": "<p>Just-in-time inventory systems, which minimize stock on hand by synchronizing deliveries with production, are often praised as pure efficiency. The praise overlooks what inventory is for. Stockpiles are a form of insurance: they convert an uncertain future\u2014late shipments, broken machines, surging demand\u2014into a known carrying cost. A firm that strips inventory to the bone has not eliminated risk but transformed it, exchanging a steady, budgetable expense for exposure to disruptions whose costs arrive all at once. Whether the exchange is wise depends on the probability and correlation of disruptions; a supply chain with many independent suppliers can run lean safely, whereas one dependent on a single distant source is gambling that the future will resemble the recent past.</p>", "passageTitle": "Inventory as Insurance", "passageMeta": "business \u00b7 short passage (~118 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "inference", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndices": [0, 1, 2], "difficulty": 4, "explanation": "All three are listed as the uncertain future stockpiles convert into carrying cost.", "format": "SOM", "id": "P10Q3", "optionNotes": ["In: listed.", "In: listed.", "In: listed."], "options": ["Late shipments", "Broken machines", "Surging demand"], "prompt": "According to the passage, inventory insures against which of the following uncertainties? Select one or more answer choices.", "type": "detail", "passage": "<p>Just-in-time inventory systems, which minimize stock on hand by synchronizing deliveries with production, are often praised as pure efficiency. The praise overlooks what inventory is for. Stockpiles are a form of insurance: they convert an uncertain future\u2014late shipments, broken machines, surging demand\u2014into a known carrying cost. A firm that strips inventory to the bone has not eliminated risk but transformed it, exchanging a steady, budgetable expense for exposure to disruptions whose costs arrive all at once. Whether the exchange is wise depends on the probability and correlation of disruptions; a supply chain with many independent suppliers can run lean safely, whereas one dependent on a single distant source is gambling that the future will resemble the recent past.</p>", "passageTitle": "Inventory as Insurance", "passageMeta": "business \u00b7 short passage (~118 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "detail", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}, {"answerIndex": 1, "difficulty": 4, "explanation": "Stockpiles convert uncertain future disruptions into a known carrying cost.", "format": "MC", "id": "P10Q4", "optionNotes": ["Metaphorical, not literal insurance purchase.", "Correct.", "No reimbursement is mentioned.", "Just-in-time minimizes stock and carrying cost.", "No such overestimation claim."], "options": ["inventory should be purchased from insurance companies", "holding stock trades a known steady cost for protection against uncertain disruptions", "inventory losses are usually reimbursed", "just-in-time systems increase carrying costs", "firms systematically overestimate disruption risk"], "prompt": "The author characterizes inventory as 'insurance' primarily to emphasize that", "type": "function", "passage": "<p>Just-in-time inventory systems, which minimize stock on hand by synchronizing deliveries with production, are often praised as pure efficiency. The praise overlooks what inventory is for. Stockpiles are a form of insurance: they convert an uncertain future\u2014late shipments, broken machines, surging demand\u2014into a known carrying cost. A firm that strips inventory to the bone has not eliminated risk but transformed it, exchanging a steady, budgetable expense for exposure to disruptions whose costs arrive all at once. Whether the exchange is wise depends on the probability and correlation of disruptions; a supply chain with many independent suppliers can run lean safely, whereas one dependent on a single distant source is gambling that the future will resemble the recent past.</p>", "passageTitle": "Inventory as Insurance", "passageMeta": "business \u00b7 short passage (~118 words) \u00b7 guide: 2\u20133 min total for passage + questions", "category": "Reading Comp", "group": "function", "hint": "Find the exact lines that prove it; eliminate anything the passage never says."}], "title": "Inventory as Insurance", "topic": "business"}], "tcse": [{"answerIndex": 1, "difficulty": 5, "explanation": "Weaving disparate studies into a unified narrative is integrative synthesis.", "id": "T1", "options": ["derivative", "integrative", "tentative", "polemical", "chronological"], "prompt": "The historian's account was praised not for uncovering new archives but for its ______ synthesis, weaving disparate regional studies into a narrative none of them had envisioned alone.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndex": 0, "difficulty": 4, "explanation": "'Far from' signals opposite of exhaustive: cursory.", "id": "T2", "options": ["cursory", "contentious", "prescient", "unanimous", "technical"], "prompt": "Far from being ______, the committee's report was exhaustive, addressing even objections its authors considered frivolous.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndex": 1, "difficulty": 5, "explanation": "Mixed, defying simple verdict = equivocal.", "id": "T3", "options": ["unequivocal", "equivocal", "cumulative", "prophylactic", "synergistic"], "prompt": "The drug's benefits were ______: it relieved symptoms in some patients, worsened them in others, and left most unchanged, defying any simple verdict on its efficacy.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndex": 1, "difficulty": 5, "explanation": "Language allowing rival interpretations is ambiguous.", "id": "T4", "options": ["stringent", "ambiguous", "conciliatory", "provisional", "expansive"], "prompt": "Though the treaty was hailed as a breakthrough, its language was so ______ that each signatory could claim its own interpretation had prevailed.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndex": 1, "difficulty": 4, "explanation": "Stark fragments stripped of ornament = austere.", "id": "T5", "options": ["ornate", "austere", "didactic", "whimsical", "repetitive"], "prompt": "The novelist's late style is notably ______: sentences shed subordinate clauses until only stark, declarative fragments remain.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndex": 1, "difficulty": 5, "explanation": "Burying failures in footnotes while celebrating triumphs is evasive.", "id": "T6", "options": ["scrupulous", "evasive", "sympathetic", "exhaustive", "iconoclastic"], "prompt": "Critics charged that the biography was ______ in its treatment of its subject's failures, mentioning them only in footnotes while celebrating every triumph in the main text.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndex": 1, "difficulty": 4, "explanation": "Exact reproduction by independent labs shows robustness.", "id": "T7", "options": ["spurious", "robust", "anomalous", "preliminary", "inconclusive"], "prompt": "The experiment's results, initially dismissed as an artifact, proved ______ when three independent laboratories reproduced them exactly.", "type": "TC", "category": "TC/SE", "format": "MC", "group": "TC", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [0, 2], "difficulty": 5, "explanation": "Equivocal and ambivalent both describe mixed, unclear remarks.", "id": "T8", "options": ["equivocal", "trenchant", "ambivalent", "effusive", "laconic", "dogmatic"], "prompt": "The mayor's ______ remarks about the budget, offering praise and criticism in the same breath, left reporters unsure whether she supported the plan.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [1, 2], "difficulty": 4, "explanation": "Profligate and wasteful both fit spending that drained the endowment.", "id": "T9", "options": ["frugal", "profligate", "wasteful", "austere", "cyclical", "transparent"], "prompt": "After years of ______ spending that drained the endowment, the university imposed strict controls on every department's budget.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [1, 3], "difficulty": 5, "explanation": "Vitiated and invalidated both mean undermined/rendered ineffective.", "id": "T10", "options": ["bolstered", "vitiated", "corroborated", "invalidated", "transcribed", "anticipated"], "prompt": "The witness's testimony was ______ by inconsistencies, so thoroughly undermined that the jury disregarded it entirely.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [0, 2], "difficulty": 4, "explanation": "Polished and fluent both describe smooth presentation contrasting thin evidence.", "id": "T11", "options": ["polished", "halting", "fluent", "tedious", "original", "technical"], "prompt": "Her argument, though ______ in presentation, rested on evidence so thin that specialists remained unconvinced.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [0, 2], "difficulty": 5, "explanation": "Intransigent and uncompromising both fit refusing to yield.", "id": "T12", "options": ["intransigent", "conciliatory", "uncompromising", "indifferent", "secretive", "fractious"], "prompt": "The two factions, long ______ in their demands, finally compromised when each recognized the other would not yield.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [1, 2], "difficulty": 5, "explanation": "Trivial and petty both describe a small dispute that escalated.", "id": "T13", "options": ["momentous", "trivial", "petty", "bitter", "legal", "public"], "prompt": "What began as a ______ dispute over a fence line escalated, through mutual recrimination, into a feud consuming both families.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}, {"answerIndices": [0, 2], "difficulty": 4, "explanation": "Scrupulous and meticulous both fit carefully crediting even minor contributions.", "id": "T14", "options": ["scrupulous", "reluctant", "meticulous", "effusive", "defensive", "selective"], "prompt": "The scientist was ______ in acknowledging predecessors, crediting even minor contributions that others might have overlooked.", "type": "SE", "category": "TC/SE", "format": "SOM", "group": "SE", "hint": "Predict your own word from the sentence logic first, then match.", "trap": ""}]};
+// Shared elite arena engine. DATA and CONFIG injected by builder.
+const STORAGE_KEY = CONFIG.storageKey;
+const QC_OPTIONS = ['Quantity A is greater.','Quantity B is greater.','The two quantities are equal.','The relationship cannot be determined from the information given.'];
+let state = {score:0, streak:0, qStats:{}, dailyDone:{}};
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r){const p=JSON.parse(r); if(p&&typeof p==='object') state={score:p.score||0,streak:p.streak||0,qStats:p.qStats||{},dailyDone:p.dailyDone||{}};}}catch(e){} }
+function saveState(){ try{localStorage.setItem(STORAGE_KEY, JSON.stringify(state));}catch(e){} }
+function getStat(id){ if(!state.qStats[id]) state.qStats[id]={seen:0,correct:0,wrong:0,streak:0,totalTime:0}; return state.qStats[id]; }
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffled(arr,rand){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dailyItems(dateStr){
+  const rand=rng(hashStr(CONFIG.storageKey+':'+dateStr));
+  if(CONFIG.kind==='quant'){
+    // stratified: ensure geometry-heavy, mostly Diff4-5
+    const pool=shuffled(DATA,rand);
+    const pick=[]; const used=new Set();
+    const take=(pred,n)=>{for(const q of pool){if(pick.length>=12)break; if(!used.has(q.id)&&pred(q)&&pick.filter(pred).length<n){pick.push(q);used.add(q.id);}}};
+    take(q=>q.category==='Geometry'||q.category==='Coord Geo',5);
+    take(q=>q.category==='Algebra',3);
+    take(q=>q.category==='Data Analysis',2);
+    take(q=>q.difficulty>=4,10);
+    for(const q of pool){if(pick.length>=12)break; if(!used.has(q.id)){pick.push(q);used.add(q.id);}}
+    return shuffled(pick,rand);
+  } else {
+    const longs=DATA.passages.filter(p=>p.length==='long'), shorts=DATA.passages.filter(p=>p.length==='short');
+    const lp=shuffled(longs,rand)[0], sp=shuffled(shorts,rand)[0];
+    return lp.questions.concat(sp.questions);
+  }
+}
+function gateUnlock(s1correct){ return s1correct>=9; }
+function section1Items(rand){
+  rand=rand||Math.random;
+  if(CONFIG.kind==='quant'){
+    const pool=shuffled(DATA,rand); const pick=[];const used=new Set();
+    const take=(pred,n)=>{for(const q of pool){if(!used.has(q.id)&&pred(q)&&pick.filter(pred).length<n&&pick.length<12){pick.push(q);used.add(q.id);}}};
+    take(q=>q.difficulty===3,3); take(q=>q.difficulty===4,5); take(q=>q.difficulty===5,4);
+    for(const q of pool){if(pick.length>=12)break;if(!used.has(q.id)){pick.push(q);used.add(q.id);}}
+    return shuffled(pick,rand);
+  } else {
+    // pick passages (grouped) totaling closest to 12, plus TC/SE fill
+    const ps=shuffled(DATA.passages,rand); let items=[];
+    for(const p of ps){ if(items.length+p.questions.length<=10) items=items.concat(p.questions); if(items.length>=9)break; }
+    const tc=shuffled(DATA.tcse,rand);
+    while(items.length<12 && tc.length) items.push(tc.pop());
+    return items.slice(0,12);
+  }
+}
+function section2Items(hard, excludeIds, rand){
+  rand=rand||Math.random;
+  if(CONFIG.kind==='quant'){
+    let pool=DATA.filter(q=>!excludeIds.has(q.id)&&(hard?q.difficulty>=4:q.difficulty<=4));
+    pool=shuffled(pool,rand);
+    if(hard){ const d5=pool.filter(q=>q.difficulty===5), d4=pool.filter(q=>q.difficulty===4);
+      return shuffled(d5.slice(0,7).concat(d4.slice(0,8)),rand).slice(0,15); }
+    const d3=pool.filter(q=>q.difficulty<=3), d4=pool.filter(q=>q.difficulty===4);
+    return shuffled(d3.slice(0,6).concat(d4.slice(0,9)),rand).slice(0,15);
+  } else {
+    const ps=shuffled(DATA.passages.filter(p=>p.questions.some(q=>!excludeIds.has(q.id))),rand);
+    let items=[];
+    for(const p of ps){ const qs=p.questions.filter(q=>!excludeIds.has(q.id)&&(hard?q.difficulty>=4:true));
+      if(qs.length&&items.length+qs.length<=13) items=items.concat(qs); if(items.length>=11)break; }
+    const tc=shuffled(DATA.tcse.filter(q=>!excludeIds.has(q.id)),rand);
+    while(items.length<15&&tc.length) items.push(tc.pop());
+    // if still short (hard filter), top up with any remaining RC
+    if(items.length<15){ const rest=shuffled(allItems().filter(q=>!excludeIds.has(q.id)&&!items.includes(q)),rand);
+      while(items.length<15&&rest.length) items.push(rest.pop()); }
+    return items.slice(0,15);
+  }
+}
+function allItems(){ return CONFIG.kind==='quant'?DATA:DATA.passages.flatMap(p=>p.questions).concat(DATA.tcse); }
+function weightFor(q){ const st=state.qStats[q.id]; if(!st||!st.seen) return 7;
+  const acc=st.correct/st.seen; let w=1+st.wrong*2.5+(1-acc)*4;
+  if(st.streak>=3) w*=0.2; else if(st.streak===2) w*=0.5; return Math.max(w,0.2); }
+function pickDrill(excludeId){
+  let pool=allItems(); if(CONFIG.drillFilter&&CONFIG.drillFilter!=='ALL') pool=pool.filter(q=>(q.category||q.type)===CONFIG.drillFilter||q.format===CONFIG.drillFilter);
+  if(pool.length>1&&excludeId!=null) pool=pool.filter(q=>q.id!==excludeId);
+  let total=0; const ws=pool.map(q=>{const w=weightFor(q);total+=w;return w;});
+  let r=Math.random()*total; for(let i=0;i<pool.length;i++){r-=ws[i]; if(r<=0)return pool[i];}
+  return pool[pool.length-1];
+}
+// ---- session ----
+let mode='daily', queue=[], qIndex=0, current=null, answered=false, peeked=false, selected=new Set();
+let timerInt=null, elapsed=0, sectionDeadline=null, sessionLog=[], gatePhase=0, s1Correct=0, s1Total=12;
+function fmt(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function startMode(m){
+  mode=m; gatePhase=0; sessionLog=[]; qIndex=0;
+  document.querySelectorAll('.mode-pill').forEach(p=>p.classList.toggle('active',p.dataset.mode===m));
+  document.getElementById('summary-box').classList.remove('visible');
+  if(m==='daily'){ queue=dailyItems(todayStr()); sectionDeadline=null; }
+  else if(m==='gate'){ queue=section1Items(); gatePhase=1; s1Total=queue.length; sectionDeadline=Date.now()+21*60*1000; }
+  else { queue=[]; sectionDeadline=null; }
+  document.getElementById('mode-note').textContent =
+    m==='daily'?CONFIG.dailyNote+' ('+todayStr()+')'+(state.dailyDone[todayStr()]?' — already completed today, replay freely.':'') :
+    m==='gate'?'Section 1: 12 questions, 21 minutes. Score 9+ to unlock the Hard Section 2 (15 Q, 26 min) — that gate is what capped Q154. Protect pacing: guess and move at 2:00.' :
+    'Adaptive drill: missed and unseen items come back more often; mastered (3 in a row) fade out.';
+  nextItem(true);
+}
+function nextItem(first){
+  if(mode==='drill'){ current=pickDrill(current?current.id:null); render(current); return; }
+  if(qIndex>=queue.length){ finishQueue(); return; }
+  current=queue[qIndex]; render(current);
+}
+function finishQueue(){
+  stopTimer();
+  if(mode==='gate'&&gatePhase===1){
+    s1Correct=sessionLog.filter(x=>x.correct).length;
+    const hard=gateUnlock(s1Correct);
+    const exclude=new Set(queue.map(q=>q.id));
+    queue=section2Items(hard,exclude); qIndex=0; gatePhase=2;
+    sectionDeadline=Date.now()+26*60*1000;
+    showSummary((hard?'🔓 Hard Section 2 unlocked':'Medium Section 2'),
+      'Section 1: '+s1Correct+'/'+s1Total+(hard?' — gate cleared. This is the pool where 165+ lives.':' — below the 9/12 gate. On the real test this caps your ceiling; pacing and Geometry are the fix.')+
+      '<br><br>Section 2: '+queue.length+' questions, 26 minutes.'+(hard?' Difficulty 4–5.':' Mixed difficulty.'), 'Start Section 2 →', ()=>{document.getElementById('summary-box').classList.remove('visible'); nextItem();});
+    return;
+  }
+  if(mode==='daily'){ state.dailyDone[todayStr()]=true; saveState(); }
+  const correct=sessionLog.filter(x=>x.correct).length, total=sessionLog.length;
+  let extra='';
+  if(mode==='gate'){
+    const hard=gateUnlock(s1Correct);
+    extra='<br><br><strong>Estimated '+(CONFIG.kind==='quant'?'Quant':'Verbal')+' band (estimate only, not an official score): '+estimateBand(correct,total,hard)+'</strong>';
+  }
+  const cats={}; sessionLog.forEach(x=>{const c=x.q.category||x.q.type||'RC'; cats[c]=cats[c]||[0,0]; cats[c][1]++; if(x.correct)cats[c][0]++;});
+  const catHtml=Object.entries(cats).map(([c,v])=>c+': '+v[0]+'/'+v[1]).join(' · ');
+  const slow=sessionLog.filter(x=>x.time>120);
+  const pace=slow.length?'<br><br>⏱ Pacing flags (&gt;2:00): '+slow.map(x=>'Q'+x.q.id+' ('+fmt(x.time)+')').join(', ')+'. On test day: guess, flag, move.' : '<br><br>⏱ No pacing flags — every question under 2:00.';
+  showSummary('Session complete: '+correct+'/'+total, catHtml+pace+extra, mode==='daily'?'Drill weak spots →':'Play again →',
+    ()=>startMode(mode==='daily'?'drill':mode));
+}
+function estimateBand(correct,total,hard){
+  const pct=total?correct/total:0;
+  if(CONFIG.kind==='quant'){
+    if(hard&&pct>=0.85)return '165–170'; if(hard&&pct>=0.74)return '162–166'; if(hard&&pct>=0.63)return '159–163';
+    if(!hard&&pct>=0.78)return '158–162'; if(pct>=0.6)return '155–160'; if(pct>=0.45)return '151–156'; return 'below 151';
+  } else {
+    if(hard&&pct>=0.85)return '163–168'; if(hard&&pct>=0.74)return '160–164'; if(hard&&pct>=0.63)return '157–161';
+    if(!hard&&pct>=0.78)return '156–160'; if(pct>=0.6)return '153–158'; if(pct>=0.45)return '150–155'; return 'below 150';
+  }
+}
+function showSummary(title,html,btnLabel,onBtn){
+  document.getElementById('arena-card').style.display='none';
+  const box=document.getElementById('summary-box'); box.classList.add('visible');
+  document.getElementById('summary-title').textContent=title;
+  document.getElementById('summary-body').innerHTML=html;
+  const b=document.getElementById('summary-btn'); b.textContent=btnLabel;
+  b.onclick=()=>{document.getElementById('arena-card').style.display=''; onBtn();};
+}
+function render(q){ current=q;
+  answered=false; peeked=false; selected=new Set();
+  const pos = mode==='drill' ? 'Drill' : ((mode==='gate'?'Section '+gatePhase+' · ':'')+'Question '+(qIndex+1)+' of '+queue.length);
+  document.getElementById('q-counter').textContent=pos;
+  document.getElementById('q-cat').textContent=q.category||q.type||'RC';
+  const d=document.getElementById('q-diff'); d.textContent='Difficulty '+q.difficulty+'/5'; d.className='badge diff-'+q.difficulty;
+  document.getElementById('q-fmt').textContent={QC:'Quant Comparison',MC:'Multiple Choice',NE:'Numeric Entry',SOM:'Select One or More'}[q.format]||q.format;
+  const pass=document.getElementById('passage-box');
+  if(q.passage){ pass.style.display=''; document.getElementById('passage-title').textContent=q.passageTitle||'Passage';
+    document.getElementById('passage-text').innerHTML=q.passage; document.getElementById('passage-meta').textContent=q.passageMeta||''; }
+  else pass.style.display='none';
+  document.getElementById('q-prompt').innerHTML=q.prompt;
+  document.getElementById('peek-box').classList.remove('visible');
+  document.getElementById('peek-text').innerHTML=q.formula||q.hint||'';
+  document.getElementById('btn-peek').textContent=CONFIG.peekLabel;
+  document.getElementById('solution-box').classList.remove('visible');
+  document.getElementById('btn-reveal').disabled=false;
+  document.getElementById('btn-next').textContent=(mode!=='drill'&&qIndex>=queue.length-1)?'Finish →':'Next Question →';
+  const qc=document.getElementById('qc-grid'), list=document.getElementById('options-list'),
+        num=document.getElementById('numeric-wrap'), som=document.getElementById('som-submit');
+  list.innerHTML=''; som.style.display='none';
+  if(q.format==='QC'){ qc.style.display='grid'; document.getElementById('qc-a').innerHTML=q.qtyA; document.getElementById('qc-b').innerHTML=q.qtyB;
+    num.style.display='none'; list.style.display='grid'; choiceButtons(QC_OPTIONS); }
+  else if(q.format==='MC'){ qc.style.display='none'; num.style.display='none'; list.style.display='grid'; choiceButtons(q.options); }
+  else if(q.format==='SOM'){ qc.style.display='none'; num.style.display='none'; list.style.display='grid'; somButtons(q.options); som.style.display=''; som.disabled=true; }
+  else { qc.style.display='none'; list.style.display='none'; num.style.display='flex';
+    const inp=document.getElementById('numeric-input'); inp.value=''; inp.disabled=false; inp.className='numeric-input';
+    document.getElementById('numeric-submit').disabled=false; }
+  startTimer();
+}
+function choiceButtons(options){
+  const list=document.getElementById('options-list');
+  options.forEach((opt,i)=>{ const b=document.createElement('button'); b.className='opt-btn';
+    b.innerHTML='<span class="opt-key">'+'ABCDEF'[i]+'</span><span>'+opt+'</span>';
+    b.onclick=()=>answer(i===current.answerIndex,[i]); list.appendChild(b); });
+}
+function somButtons(options){
+  const list=document.getElementById('options-list');
+  options.forEach((opt,i)=>{ const b=document.createElement('button'); b.className='opt-btn';
+    b.innerHTML='<span class="opt-key">☐</span><span>'+opt+'</span>';
+    b.onclick=()=>{ if(answered)return;
+      if(selected.has(i)){selected.delete(i);b.classList.remove('selected');b.querySelector('.opt-key').textContent='☐';}
+      else{selected.add(i);b.classList.add('selected');b.querySelector('.opt-key').textContent='☑';}
+      document.getElementById('som-submit').disabled=selected.size===0; };
+    list.appendChild(b); });
+}
+function submitSOM(){
+  const want=new Set(current.answerIndices);
+  const ok=selected.size===want.size&&[...selected].every(i=>want.has(i));
+  answer(ok,[...selected]);
+}
+function submitNumeric(){
+  if(answered)return; const inp=document.getElementById('numeric-input'); const raw=inp.value.trim(); if(!raw)return;
+  const v=Number(raw.replace(',','')); if(Number.isNaN(v))return;
+  answer(Math.abs(v-current.numericAnswer)<1e-6,[]);
+}
+function answer(isCorrect,picked){
+  if(answered)return; answered=true; stopTimer();
+  markButtons(picked);
+  if(current.format==='NE'){ const inp=document.getElementById('numeric-input'); inp.disabled=true;
+    inp.classList.add(isCorrect?'correct':'wrong'); document.getElementById('numeric-submit').disabled=true; }
+  document.getElementById('som-submit').disabled=true;
+  record(isCorrect,false); showSolution(isCorrect?'correct':'wrong');
+}
+function markButtons(picked){
+  const btns=[...document.querySelectorAll('#options-list .opt-btn')];
+  btns.forEach(b=>b.disabled=true);
+  if(current.format==='SOM'){ btns.forEach((b,i)=>{ const want=current.answerIndices.includes(i);
+    if(want)b.classList.add('correct'); else if(picked.includes(i))b.classList.add('wrong'); }); }
+  else if(btns.length){ if(btns[current.answerIndex])btns[current.answerIndex].classList.add('correct');
+    picked.forEach(i=>{if(i!==current.answerIndex&&btns[i])btns[i].classList.add('wrong');}); }
+}
+function revealSolution(){
+  if(answered)return; answered=true; stopTimer();
+  markButtons([]);
+  if(current.format==='NE'){const inp=document.getElementById('numeric-input');inp.disabled=true;inp.value=current.numericAnswer;document.getElementById('numeric-submit').disabled=true;}
+  document.getElementById('som-submit').disabled=true;
+  record(false,true); showSolution('revealed');
+}
+function record(isCorrect,isReveal){
+  const st=getStat(current.id); st.seen++; st.totalTime+=elapsed;
+  if(isCorrect){ st.correct++; if(!peeked){st.streak++; state.streak++; state.score+=10+(elapsed<=90?5:0);} else state.score+=5; }
+  else { st.wrong++; st.streak=0; state.streak=0; }
+  sessionLog.push({q:current,correct:isCorrect,time:elapsed});
+  saveState(); updateStats();
+}
+function showSolution(status){
+  const q=current, box=document.getElementById('solution-box'), st=document.getElementById('sol-status');
+  st.textContent=status==='correct'?('Correct! ('+fmt(elapsed)+')'+(peeked?' — peek used, no streak credit':'')):
+    status==='wrong'?('Incorrect ('+fmt(elapsed)+')'+(q.format==='NE'?' — Answer: '+q.numericAnswer:'')+(q.format==='SOM'?' — no partial credit on Select One or More':'')):
+    'Solution revealed'+(q.format==='NE'?' — Answer: '+q.numericAnswer:'');
+  st.className='sol-status '+(status==='correct'?'correct':status==='wrong'?'wrong':'revealed');
+  document.getElementById('sol-group').innerHTML=q.group||q.type||'';
+  document.getElementById('sol-formula').innerHTML='<strong>'+(CONFIG.kind==='quant'?'Formula / shortcut:':'Strategy:')+'</strong> '+(q.formula||q.hint||'');
+  document.getElementById('sol-trap').innerHTML=q.trap?'<strong>Trap warning:</strong> '+q.trap:'';
+  let steps=q.steps||(q.explanation?[q.explanation]:[]);
+  let html='<strong>Why:</strong><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+  if(q.optionNotes&&q.optionNotes.length) html+='<strong>Option by option:</strong><ul>'+q.optionNotes.map((n,i)=>'<li><strong>'+'ABCDEF'[i]+':</strong> '+n+'</li>').join('')+'</ul>';
+  document.getElementById('sol-steps').innerHTML=html;
+  document.getElementById('btn-reveal').disabled=true;
+  box.classList.add('visible');
+}
+function togglePeek(){ peeked=true; const box=document.getElementById('peek-box');
+  const open=box.classList.toggle('visible');
+  document.getElementById('btn-peek').textContent=open?'Hide':CONFIG.peekLabel; }
+function nextQuestion(){
+  if(mode==='drill'){ nextItem(); return; }
+  qIndex++; nextItem();
+}
+function startTimer(){ stopTimer(); elapsed=0; updateTimer();
+  timerInt=setInterval(()=>{ if(answered)return; elapsed++; updateTimer(); },1000); }
+function stopTimer(){ if(timerInt)clearInterval(timerInt); timerInt=null; }
+function updateTimer(){
+  const pill=document.getElementById('timer-pill'), banner=document.getElementById('hard-stop-banner');
+  let label=fmt(elapsed);
+  if(sectionDeadline){ const left=Math.round((sectionDeadline-Date.now())/1000);
+    label+=' · section '+fmt(Math.max(left,0))+' left'; if(left<=0&&!answered){banner.textContent='SECTION TIME UP — guess and finish.';banner.classList.add('visible');} }
+  document.getElementById('timer-text').textContent=label;
+  pill.classList.remove('amber','danger');
+  if(elapsed>=120){pill.classList.add('danger'); if(!sectionDeadline||sectionDeadline>Date.now()){banner.textContent='HARD STOP (2:00+) — Guess & move on to protect pacing!';banner.classList.add('visible');}}
+  else if(elapsed>=90){pill.classList.add('amber'); banner.classList.remove('visible');}
+  else banner.classList.remove('visible');
+}
+function updateStats(){
+  const items=allItems(); let seen=0,correct=0,time=0,mastered=0,unique=0;
+  items.forEach(q=>{const st=state.qStats[q.id]; if(st&&st.seen){unique++;seen+=st.seen;correct+=st.correct;time+=st.totalTime; if(st.streak>=3)mastered++;}});
+  document.getElementById('stat-score').textContent=state.score;
+  document.getElementById('stat-streak').textContent=state.streak;
+  document.getElementById('stat-acc').textContent=(seen?Math.round(correct/seen*100):0)+'%';
+  document.getElementById('stat-avg').textContent=fmt(seen?time/seen:0);
+  document.getElementById('stat-mastered').textContent=mastered+'/'+items.length;
+  document.getElementById('seen-summary').textContent=unique+' of '+items.length+' attempted · completion (mastered 3-in-a-row): '+(items.length?Math.round(mastered/items.length*100):0)+'%';
+  document.getElementById('progress-fill').style.width=(items.length?mastered/items.length*100:0)+'%';
+  renderCatBars();
+}
+function renderCatBars(){
+  const cats=[...new Set(allItems().map(q=>q.category||q.type||'RC'))];
+  const c=document.getElementById('cat-bars'); c.innerHTML='';
+  cats.forEach(cat=>{ const items=allItems().filter(q=>(q.category||q.type||'RC')===cat);
+    let seen=0,correct=0; items.forEach(q=>{const st=state.qStats[q.id]; if(st){seen+=st.seen;correct+=st.correct;}});
+    const pct=seen?Math.round(correct/seen*100):0;
+    const row=document.createElement('div'); row.className='cat-bar-row';
+    row.innerHTML='<div class="cat-bar-head"><strong>'+cat+'</strong><span>'+(seen?pct+'% ('+correct+'/'+seen+')':'No attempts yet')+'</span></div><div class="track"><div class="fill '+(seen?(pct>=75?'good':pct>=50?'mid':'low'):'')+'" style="width:'+pct+'%"></div></div>';
+    c.appendChild(row); });
+}
+function toggleBreakdown(){ const b=document.getElementById('breakdown-body'); const open=b.classList.toggle('open');
+  document.getElementById('breakdown-chevron').innerHTML=open?'Hide &#9652;':'Show &#9662;'; }
+function showResetConfirm(){document.getElementById('reset-trigger').style.display='none';document.getElementById('reset-confirm').classList.add('visible');}
+function hideResetConfirm(){document.getElementById('reset-confirm').classList.remove('visible');document.getElementById('reset-trigger').style.display='inline';}
+function resetAllProgress(){ state={score:0,streak:0,qStats:{},dailyDone:{}};
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){} hideResetConfirm(); updateStats(); startMode(mode); }
+document.getElementById('numeric-input').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); if(!answered)submitNumeric(); else nextQuestion();} });
+loadState(); updateStats(); startMode('daily');
+window.__TEST__={dailyIds:d=>dailyItems(d).map(q=>q.id),gateUnlock,section1:()=>section1Items(rng(42)).map(q=>q.id),
+  section2:(hard)=>section2Items(hard,new Set(),rng(7)).map(q=>q.id),count:()=>allItems().length,
+  estimateBand,storageKey:STORAGE_KEY};
+
+</script></body></html>

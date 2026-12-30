@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>GRE Quant Elite Arena — Q154 → Q165+</title><style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  header h1 {
+    font-size: clamp(1.35rem, 4vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  header .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  /* Top Stats Bar */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.success { color: var(--success); }
+  .stat-value.warning { color: var(--warning); }
+
+  /* Collapsible Accuracy Bar */
+  .accuracy-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .accuracy-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .accuracy-toggle:hover { background: var(--surface-2); }
+
+  .accuracy-body {
+    display: none;
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .accuracy-body.open { display: block; }
+
+  .cat-bar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 16px;
+    margin-top: 12px;
+  }
+
+  .cat-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+
+  .cat-bar-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+
+  .cat-bar-head strong { color: var(--text); }
+
+  .track {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+    background: var(--accent);
+  }
+
+  .fill.good { background: var(--success); }
+  .fill.mid { background: var(--warning); }
+  .fill.low { background: var(--danger); }
+
+  .panel-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Filter Pills */
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filters::-webkit-scrollbar { height: 4px; }
+  .filters::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .pill {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-height: 40px;
+  }
+
+  .pill:hover { color: var(--text); border-color: var(--accent); }
+  .pill.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+
+  .pill.qc-pill.active {
+    background: var(--warning);
+    color: #0f172a;
+    border-color: var(--warning);
+  }
+
+  /* Question Card */
+  .arena-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .badge.cat { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+  .badge.diff-2, .badge.diff-3 { color: var(--success); border-color: rgba(34, 197, 94, 0.35); }
+  .badge.diff-4 { color: var(--warning); border-color: rgba(245, 158, 11, 0.4); }
+  .badge.diff-5 { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); }
+  .badge.fmt { color: #cbd5e1; }
+
+  /* 2:00 Hard-Stop Timer */
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--success);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+  }
+
+  .timer-pill.amber {
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--warning);
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+
+  .timer-pill.danger {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+    border-color: var(--danger);
+    animation: pulseRed 1.1s infinite;
+  }
+
+  @keyframes pulseRed {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  }
+
+  .hard-stop-banner {
+    display: none;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid var(--danger);
+    color: #fecaca;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .hard-stop-banner.visible { display: block; }
+
+  .prompt-text {
+    font-size: 1.06rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .prompt-text strong { color: #e2e8f0; }
+
+  /* QC Columns */
+  .qc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .qc-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .qc-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .qc-expr {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 1.08rem;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* Peek Formula Box */
+  .peek-box {
+    display: none;
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px dashed rgba(56, 189, 248, 0.55);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    color: #bae6fd;
+  }
+
+  .peek-box.visible { display: block; }
+  .peek-box .peek-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  /* Options */
+  .options-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: 11px;
+    text-align: left;
+    font-size: 0.97rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 48px;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #172554;
+  }
+
+  .opt-btn:disabled { cursor: default; }
+
+  .opt-key {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .opt-btn.correct {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: var(--success);
+    color: #dcfce7;
+  }
+
+  .opt-btn.correct .opt-key {
+    background: var(--success);
+    color: #052e16;
+    border-color: var(--success);
+  }
+
+  .opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: var(--danger);
+    color: #fee2e2;
+  }
+
+  .opt-btn.wrong .opt-key {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  /* Numeric Entry */
+  .numeric-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .numeric-input {
+    flex: 1 1 180px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 1.08rem;
+    color: var(--text);
+    outline: none;
+    min-height: 48px;
+  }
+
+  .numeric-input:focus { border-color: var(--accent); }
+  .numeric-input.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.12); }
+  .numeric-input.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+
+  /* Controls Row */
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .controls-left, .controls-right {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    min-height: 44px;
+  }
+
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+  .btn-danger-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px 0;
+  }
+  .btn-danger-link:hover { color: var(--danger); }
+
+  /* Solution Drawer */
+  .solution-box {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .solution-box.visible { display: block; }
+
+  .sol-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .sol-status {
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  .sol-status.correct { color: var(--success); }
+  .sol-status.wrong { color: var(--danger); }
+  .sol-status.revealed { color: var(--warning); }
+
+  .sol-group-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .sol-formula {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 0.98rem;
+    color: #bae6fd;
+    margin-bottom: 10px;
+  }
+
+  .sol-trap {
+    background: rgba(245, 158, 11, 0.12);
+    border-left: 3px solid var(--warning);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: #fde68a;
+    margin-bottom: 10px;
+  }
+
+  .sol-steps {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.55;
+  }
+
+  .sol-steps ol {
+    padding-left: 18px;
+    margin-top: 6px;
+  }
+
+  .sol-steps li { margin-bottom: 4px; }
+
+  .confirm-inline {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #fecaca;
+  }
+  .confirm-inline.visible { display: inline-flex; }
+
+  @media (max-width: 620px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .qc-grid { grid-template-columns: 1fr; }
+    .cat-bar-grid { grid-template-columns: 1fr; }
+    .arena-card { padding: 16px; }
+  }
+
+.mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mode-pill{flex:1;min-width:100px;padding:12px 8px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;cursor:pointer;font-size:.92rem}
+.mode-pill.active{background:var(--accent);color:#082f49;border-color:var(--accent)}
+#mode-note{color:var(--muted);font-size:.88rem;margin-bottom:12px;text-align:center}
+.progress-track{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:12px;border:1px solid var(--border)}
+#progress-fill{height:100%;width:0;background:var(--success);transition:width .3s}
+.opt-btn.selected{border-color:var(--accent);background:rgba(56,189,248,.15)}
+#passage-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px;max-height:46vh;overflow-y:auto}
+#passage-title{font-weight:800;margin-bottom:2px}
+#passage-meta{color:var(--muted);font-size:.8rem;margin-bottom:8px}
+#passage-text{font-size:.98rem;line-height:1.65}
+#passage-text p{margin-bottom:10px}
+#summary-box{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;text-align:center}
+#summary-box.visible{display:block}
+#summary-title{font-size:1.3rem;font-weight:800;margin-bottom:10px}
+#summary-body{color:var(--muted);margin-bottom:16px;line-height:1.6}
+#som-submit{width:100%;margin-top:10px}
+.sol-steps ul{margin:6px 0 6px 18px}
+</style></head>
+<body><div class="container">
+<header><h1>GRE Quant Elite Arena — Q154 → Q165+</h1><div class="subtitle">64 questions · Geometry-first · Difficulty 4–5 heavy · Columbia target (avg ~326): train for Q165+</div></header>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-label">Score</div><div class="stat-value" id="stat-score">0</div></div>
+<div class="stat-card"><div class="stat-label">Streak</div><div class="stat-value warning" id="stat-streak">0</div></div>
+<div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-value" id="stat-acc">0%</div></div>
+<div class="stat-card"><div class="stat-label">Avg Time</div><div class="stat-value" id="stat-avg">0:00</div></div>
+<div class="stat-card"><div class="stat-label">Mastered</div><div class="stat-value success" id="stat-mastered">0/0</div></div>
+</div>
+<div class="progress-track"><div id="progress-fill"></div></div>
+<div class="accuracy-panel">
+<button class="accuracy-toggle" onclick="toggleBreakdown()"><span>Category Accuracy &amp; Progress</span><span id="breakdown-chevron">Show &#9662;</span></button>
+<div class="accuracy-body" id="breakdown-body"><div class="cat-bar-grid" id="cat-bars"></div>
+<div class="panel-actions"><span id="seen-summary"></span><div>
+<button class="btn-danger-link" id="reset-trigger" onclick="showResetConfirm()">Reset Progress</button>
+<span class="confirm-inline" id="reset-confirm"><span>Clear all stats?</span>
+<button class="btn btn-secondary" style="padding:4px 8px;min-height:28px;font-size:.75rem" onclick="hideResetConfirm()">Cancel</button>
+<button class="btn" style="padding:4px 8px;min-height:28px;font-size:.75rem;background:var(--danger);color:#fff" onclick="resetAllProgress()">Confirm</button>
+</span></div></div></div></div>
+<div class="mode-bar">
+<button class="mode-pill active" data-mode="daily" onclick="startMode('daily')">📅 Daily Challenge</button>
+<button class="mode-pill" data-mode="gate" onclick="startMode('gate')">🚪 Section Gate</button>
+<button class="mode-pill" data-mode="drill" onclick="startMode('drill')">🎯 Weak-Spot Drill</button>
+</div>
+<div id="mode-note"></div>
+<div id="summary-box"><div id="summary-title"></div><div id="summary-body"></div>
+<button class="btn btn-primary" id="summary-btn"></button></div>
+<div class="arena-card" id="arena-card">
+<div class="meta-bar"><div class="badges">
+<span class="badge" id="q-counter"></span><span class="badge cat" id="q-cat"></span>
+<span class="badge diff-3" id="q-diff"></span><span class="badge fmt" id="q-fmt"></span></div>
+<div class="timer-pill" id="timer-pill">&#9201; <span id="timer-text">0:00</span></div></div>
+<div class="hard-stop-banner" id="hard-stop-banner"></div>
+<div id="passage-box" style="display:none"><div id="passage-title"></div><div id="passage-meta"></div><div id="passage-text"></div></div>
+<div class="prompt-text" id="q-prompt"></div>
+<div class="qc-grid" id="qc-grid" style="display:none">
+<div class="qc-box"><div class="qc-title">Quantity A</div><div class="qc-expr" id="qc-a"></div></div>
+<div class="qc-box"><div class="qc-title">Quantity B</div><div class="qc-expr" id="qc-b"></div></div></div>
+<div class="peek-box" id="peek-box"><div class="peek-label">Hint — streak won't increment</div><div id="peek-text"></div></div>
+<div class="options-list" id="options-list"></div>
+<button class="btn btn-primary" id="som-submit" style="display:none" onclick="submitSOM()">Submit Selection</button>
+<div class="numeric-wrap" id="numeric-wrap" style="display:none">
+<input type="text" inputmode="decimal" class="numeric-input" id="numeric-input" placeholder="Enter exact number (e.g. 24 or 3.5)"/>
+<button class="btn btn-primary" id="numeric-submit" onclick="submitNumeric()">Submit</button></div>
+<div class="controls-row"><div class="controls-left">
+<button class="btn btn-ghost" id="btn-peek" onclick="togglePeek()"></button>
+<button class="btn btn-secondary" id="btn-reveal" onclick="revealSolution()">Reveal Solution</button></div>
+<div class="controls-right"><button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Next Question &rarr;</button></div></div>
+<div class="solution-box" id="solution-box">
+<div class="sol-header"><div class="sol-status" id="sol-status"></div><span class="sol-group-tag" id="sol-group"></span></div>
+<div class="sol-formula" id="sol-formula"></div><div class="sol-trap" id="sol-trap"></div>
+<div class="sol-steps" id="sol-steps"></div></div>
+</div></div>
+<script>
+const CONFIG = {"kind": "quant", "storageKey": "greQuantEliteV1", "peekLabel": "Formula Peek", "dailyNote": "Daily Challenge: 12 date-seeded questions, geometry-heavy, mostly Difficulty 4\u20135. Same set all day; new set tomorrow."};
+const DATA = [{"id": 1, "category": "Geometry", "format": "QC", "difficulty": 3, "group": "Geometry 10: Concentric Circles \u2014 Focus", "prompt": "Two concentric circles have an outer radius of R = 10 and an inner radius of r = 6.", "qtyA": "The area of the shaded ring (annulus) between the two circles", "qtyB": "16&pi;", "answerIndex": 0, "formula": "Annulus Area = &pi;(R&sup2; &minus; r&sup2;), NOT &pi;(R &minus; r)&sup2;", "trap": "Do NOT subtract radii first and square: &pi;(10 &minus; 6)&sup2; = 16&pi; is the classic GRE trap!", "steps": ["Compute the outer circle area: &pi;(10&sup2;) = 100&pi;.", "Compute the inner circle area: &pi;(6&sup2;) = 36&pi;.", "Subtract: 100&pi; &minus; 36&pi; = 64&pi;.", "Compare 64&pi; vs. 16&pi;: Quantity A is greater."]}, {"id": 2, "category": "Geometry", "format": "QC", "difficulty": 2, "group": "Geometry 3: Triangle Inequality \u2014 Focus", "prompt": "A triangle has side lengths of 5, 9, and x.", "qtyA": "The greatest possible integer value of x", "qtyB": "14", "answerIndex": 1, "formula": "|a &minus; b| &lt; c &lt; a + b (strictly less than the sum)", "trap": "A side CANNOT equal the sum of the other two sides (5 + 9 = 14 gives a degenerate flat line, not a triangle).", "steps": ["Apply the Triangle Inequality: |9 &minus; 5| &lt; x &lt; 9 + 5.", "This simplifies to 4 &lt; x &lt; 14.", "Since x must be an integer strictly less than 14, the greatest possible value of x is 13.", "Compare 13 vs. 14: Quantity B is greater."]}, {"id": 3, "category": "Geometry", "format": "MC", "difficulty": 3, "group": "Geometry 2: Polygons & Interior Angles \u2014 Focus", "prompt": "What is the measure, in degrees, of each interior angle of a regular octagon (8 sides)?", "options": ["120&deg;", "128&deg;", "135&deg;", "140&deg;", "144&deg;"], "answerIndex": 2, "formula": "Each Interior Angle = [(n &minus; 2) &times; 180&deg;] / n = 180&deg; &minus; (360&deg; / n)", "trap": "Using the exterior angle shortcut 180&deg; &minus; 360&deg;/n is faster and avoids large multiplication errors.", "steps": ["For a regular octagon, n = 8.", "Each exterior angle = 360&deg; / 8 = 45&deg;.", "Each interior angle = 180&deg; &minus; 45&deg; = 135&deg;."]}, {"id": 4, "category": "Geometry", "format": "QC", "difficulty": 4, "group": "Geometry 3: Triangle Congruence Rules \u2014 Focus", "prompt": "In triangles ABC and DEF, AB = DE = 6, BC = EF = 8, and &ang;A = &ang;D = 40&deg;.", "qtyA": "The area of triangle ABC", "qtyB": "The area of triangle DEF", "answerIndex": 3, "formula": "Congruence: SSS, SAS, ASA, AAS, HL. (SSA and AAA do NOT guarantee congruence!)", "trap": "SSA (side-side-angle, where the angle is NOT between the two sides) can create two different valid triangles.", "steps": ["Notice the given angle (&ang;A and &ang;D) is NOT included between sides AB/BC and DE/EF.", "This is the ambiguous SSA case, so triangle ABC and triangle DEF need not be congruent.", "Because their third sides and areas can differ, the relationship cannot be determined."]}, {"id": 5, "category": "Geometry", "format": "MC", "difficulty": 4, "group": "Geometry 5: Special & Similar Triangles \u2014 Focus", "prompt": "Triangle PQR is similar to triangle STU, and the ratio of their corresponding side lengths is 2 : 5. If the area of triangle PQR is 16, what is the area of triangle STU?", "options": ["40", "64", "80", "100", "125"], "answerIndex": 3, "formula": "If side ratio = k, then perimeter ratio = k and AREA ratio = k&sup2;.", "trap": "Do NOT multiply the area by 5/2 (that gives 40, the perimeter trap!). Square the scale factor first.", "steps": ["Side ratio k = 5/2 (going from smaller PQR to larger STU).", "Area ratio k&sup2; = (5/2)&sup2; = 25/4.", "Area of STU = 16 &times; (25/4) = 4 &times; 25 = 100."]}, {"id": 6, "category": "Geometry", "format": "NE", "difficulty": 3, "group": "Geometry 5: Equilateral Triangle Area \u2014 Focus", "prompt": "An equilateral triangle has a perimeter of 24. If its area is written in the form k&radic;3, what is the value of k?", "numericAnswer": 16, "formula": "Equilateral Triangle Area = (s&sup2;&radic;3) / 4", "trap": "Remember to divide the perimeter by 3 first to get the side length s, not plug 24 into the area formula.", "steps": ["Side length s = 24 / 3 = 8.", "Area = (8&sup2;&radic;3) / 4 = (64&radic;3) / 4 = 16&radic;3.", "Therefore, k = 16."]}, {"id": 7, "category": "Geometry", "format": "QC", "difficulty": 3, "group": "Geometry 8 &amp; 9: Central Angle, Arc Length &amp; Sector \u2014 Focus", "prompt": "Points A and B lie on a circle with center O and radius 6. Point C also lies on the circle (not on minor arc AB) such that inscribed angle &ang;ACB = 30&deg;.", "qtyA": "The area of minor sector AOB", "qtyB": "6&pi;", "answerIndex": 2, "formula": "Central Angle = 2 &times; Inscribed Angle | Sector Area = (&theta;/360&deg;) &times; &pi;r&sup2;", "trap": "Don\u2019t plug the inscribed angle (30&deg;) directly into the sector formula. Double it first to get the central angle.", "steps": ["Central angle &ang;AOB = 2 &times; 30&deg; = 60&deg;.", "Sector fraction = 60&deg; / 360&deg; = 1/6.", "Sector area = (1/6) &times; &pi;(6&sup2;) = (1/6) &times; 36&pi; = 6&pi;.", "Compare 6&pi; vs. 6&pi;: The two quantities are equal."]}, {"id": 8, "category": "Geometry", "format": "NE", "difficulty": 4, "group": "Geometry 12: 3D Space Diagonals \u2014 Focus", "prompt": "A rectangular solid has dimensions 3, 4, and 12. What is the length of the longest interior space diagonal connecting two opposite corners?", "numericAnswer": 13, "formula": "Box Space Diagonal = &radic;(l&sup2; + w&sup2; + h&sup2;)", "trap": "This nests two classic Pythagorean triples: 3-4-5 and 5-12-13.", "steps": ["Compute l&sup2; + w&sup2; + h&sup2; = 3&sup2; + 4&sup2; + 12&sup2; = 9 + 16 + 144 = 169.", "Take the square root: &radic;169 = 13."]}, {"id": 9, "category": "Geometry", "format": "QC", "difficulty": 5, "group": "Geometry 12 &amp; 5: Cube Space Diagonal &amp; 45-45-90 \u2014 Focus", "prompt": "A cube has a face diagonal of length 6&radic;2.", "qtyA": "The length of the cube\u2019s longest interior space diagonal", "qtyB": "10", "answerIndex": 0, "formula": "Face Diagonal = s&radic;2 | Space Diagonal = s&radic;3", "trap": "Do not multiply the face diagonal by &radic;3; extract the side length s first.", "steps": ["Since face diagonal = s&radic;2 = 6&radic;2, the side length is s = 6.", "Space diagonal = s&radic;3 = 6&radic;3.", "Square both quantities to compare cleanly: (6&radic;3)&sup2; = 108 vs. 10&sup2; = 100.", "Since 108 &gt; 100, Quantity A is greater."]}, {"id": 10, "category": "Coord Geo", "format": "QC", "difficulty": 3, "group": "Coordinate Geometry 5: Graphing Circles \u2014 Focus", "prompt": "A circle in the xy-plane has equation (x &minus; 2)&sup2; + (y + 3)&sup2; = 25.", "qtyA": "The diameter of the circle", "qtyB": "10", "answerIndex": 2, "formula": "(x &minus; h)&sup2; + (y &minus; k)&sup2; = r&sup2; (Center = (h, k), Radius = r)", "trap": "The right-hand side is r&sup2;, NOT r! Here r&sup2; = 25 &rArr; r = 5, so diameter = 2r = 10.", "steps": ["From the equation, r&sup2; = 25.", "Radius r = &radic;25 = 5.", "Diameter = 2r = 10.", "Compare 10 vs. 10: The two quantities are equal."]}, {"id": 11, "category": "Coord Geo", "format": "MC", "difficulty": 3, "group": "Coordinate Geometry 2: Reflections \u2014 Focus", "prompt": "Point P(4, &minus;7) is first reflected across the line y = x to form point Q, and then Q is reflected across the y-axis to form point R. What are the coordinates of R?", "options": ["(&minus;7, 4)", "(7, 4)", "(7, &minus;4)", "(4, 7)", "(&minus;4, &minus;7)"], "answerIndex": 1, "formula": "Across y = x: (x, y) &rarr; (y, x) | Across y-axis: (x, y) &rarr; (&minus;x, y)", "trap": "Be careful with double negatives when negating the new x-coordinate.", "steps": ["Reflect P(4, &minus;7) across y = x: swap coordinates &rarr; Q(&minus;7, 4).", "Reflect Q(&minus;7, 4) across the y-axis: negate the x-coordinate &rarr; R(&minus;(&minus;7), 4) = (7, 4)."]}, {"id": 12, "category": "Coord Geo", "format": "MC", "difficulty": 4, "group": "Coordinate Geometry 6: Rotating 90&deg; About Origin \u2014 Focus", "prompt": "If point (3, &minus;5) is rotated 90&deg; counterclockwise about the origin, what are its new coordinates?", "options": ["(5, 3)", "(&minus;5, 3)", "(&minus;5, &minus;3)", "(5, &minus;3)", "(3, 5)"], "answerIndex": 0, "formula": "90&deg; CCW: (x, y) &rarr; (&minus;y, x) | 90&deg; CW: (x, y) &rarr; (y, &minus;x)", "trap": "Quick check: test (1, 0) &rarr; 90&deg; CCW goes to (0, 1), confirming (&minus;y, x).", "steps": ["Start with (x, y) = (3, &minus;5).", "Apply (&minus;y, x): (&minus;(&minus;5), 3) = (5, 3)."]}, {"id": 13, "category": "Coord Geo", "format": "NE", "difficulty": 3, "group": "Coordinate Geometry 5: Finding the Minimum Value \u2014 Focus", "prompt": "What is the minimum value of the function f(x) = 2(x &minus; 4)&sup2; &minus; 7?", "numericAnswer": -7, "formula": "For y = a(x &minus; h)&sup2; + k (a &gt; 0), minimum is k at x = h.", "trap": "Do not confuse the x-location of the minimum (x = 4) with the minimum VALUE (y = &minus;7).", "steps": ["Because a = 2 &gt; 0, the parabola opens upward and has a minimum at its vertex.", "The term 2(x &minus; 4)&sup2; is always &ge; 0, reaching 0 when x = 4.", "At x = 4, f(4) = 0 &minus; 7 = &minus;7."]}, {"id": 14, "category": "Coord Geo", "format": "QC", "difficulty": 4, "group": "Coordinate Geometry 5: Discriminant and the Plane \u2014 Focus", "prompt": "Consider the parabola y = 3x&sup2; &minus; 6x + 4 in the xy-plane.", "qtyA": "The number of times the parabola intersects the x-axis", "qtyB": "1", "answerIndex": 1, "formula": "&Delta; = b&sup2; &minus; 4ac: &Delta; &gt; 0 (2 intercepts) | &Delta; = 0 (1 tangent) | &Delta; &lt; 0 (0 intercepts)", "trap": "Don\u2019t waste time trying to factor; compute the discriminant directly.", "steps": ["Here a = 3, b = &minus;6, c = 4.", "&Delta; = (&minus;6)&sup2; &minus; 4(3)(4) = 36 &minus; 48 = &minus;12.", "Since &Delta; &lt; 0, the parabola never crosses the x-axis (0 intercepts).", "Compare 0 vs. 1: Quantity B is greater."]}, {"id": 15, "category": "Coord Geo", "format": "QC", "difficulty": 3, "group": "Coordinate Geometry 6: Absolute Value &amp; Shift Rules \u2014 Focus", "prompt": "The graph of f(x) = |x &minus; 3| + 2 is a V-shape in the xy-plane with its vertex at (h, k).", "qtyA": "h", "qtyB": "k", "answerIndex": 0, "formula": "y = a|x &minus; h| + k has vertex (h, k). Horizontal shifts move OPPOSITE the sign.", "trap": "In |x &minus; 3|, the shift is RIGHT 3 (h = +3), NOT left 3!", "steps": ["Rewrite f(x) = |x &minus; 3| + 2 to read vertex directly: (h, k) = (3, 2).", "Quantity A = h = 3; Quantity B = k = 2.", "Compare 3 vs. 2: Quantity A is greater."]}, {"id": 16, "category": "Coord Geo", "format": "MC", "difficulty": 4, "group": "Coordinate Geometry 2 &amp; 6: Even/Odd Functions &amp; Distance \u2014 Focus", "prompt": "Which of the following functions is symmetric about the y-axis (an even function)?", "options": ["f(x) = x&sup3; &minus; x", "f(x) = x&sup2; + x", "f(x) = x&sup4; &minus; 3x&sup2; + 5", "f(x) = (x &minus; 2)&sup2;", "f(x) = 2x + 1"], "answerIndex": 2, "formula": "Even function: f(&minus;x) = f(x) (symmetric across y-axis). Odd: f(&minus;x) = &minus;f(x).", "trap": "Adding a horizontal shift like (x &minus; 2)&sup2; breaks y-axis symmetry!", "steps": ["Plug in &minus;x for option C: f(&minus;x) = (&minus;x)&sup4; &minus; 3(&minus;x)&sup2; + 5 = x&sup4; &minus; 3x&sup2; + 5 = f(x).", "All other options either flip signs or shift off the y-axis."]}, {"id": 17, "category": "Algebra", "format": "QC", "difficulty": 4, "group": "Algebra 5: Compound Interest Period Trap \u2014 Focus", "prompt": "Account A earns 10% simple annual interest on $1,000. Account B earns 10% annual interest, compounded annually, on $1,000.", "qtyA": "The balance of Account B minus Account A after 2 years", "qtyB": "$10", "answerIndex": 2, "formula": "Over 2 periods: Compound &minus; Simple = (Period 1 Interest) &times; r", "trap": "After 1 period, Simple = Compound. Compound only pulls ahead starting in period 2!", "steps": ["Year 1 interest on $1,000 at 10% = $100.", "Extra interest earned in Year 2 (interest on interest) = $100 &times; 0.10 = $10.", "Check explicitly: A = $1,200; B = $1,000(1.1)&sup2; = $1,210 &rArr; diff = $10.", "The two quantities are equal."]}, {"id": 18, "category": "Algebra", "format": "NE", "difficulty": 4, "group": "Algebra 6: Working Against Each Other \u2014 Focus", "prompt": "Pipe A can fill an empty tank in 4 hours. Pipe B can drain the full tank in 6 hours. If both pipes are open at the same time, how many hours will it take to fill the empty tank?", "numericAnswer": 12, "formula": "R_net = R_in &minus; R_out = 1/t&#8321; &minus; 1/t&#8322; | Time = 1 / R_net", "trap": "Do NOT add the rates (that\u2019s if both fill). Subtract the drain rate!", "steps": ["Fill rate R_in = 1/4 tank/hr; drain rate R_out = 1/6 tank/hr.", "Net rate R_net = 1/4 &minus; 1/6 = 3/12 &minus; 2/12 = 1/12 tank/hr.", "Time to fill 1 full tank = 1 / (1/12) = 12 hours."]}, {"id": 19, "category": "Algebra", "format": "QC", "difficulty": 4, "group": "Algebra 1: Difference of Squares &amp; Identities \u2014 Focus", "prompt": "Let x = 51 and y = 49.", "qtyA": "(x&sup2; &minus; y&sup2;) / 4", "qtyB": "50", "answerIndex": 2, "formula": "a&sup2; &minus; b&sup2; = (a + b)(a &minus; b)", "trap": "Never square 51 and 49 separately under a 2:00 timer\u2014factor first!", "steps": ["Factor numerator: 51&sup2; &minus; 49&sup2; = (51 + 49)(51 &minus; 49) = 100 &times; 2 = 200.", "Divide by 4: 200 / 4 = 50.", "Compare 50 vs. 50: The two quantities are equal."]}, {"id": 20, "category": "Algebra", "format": "MC", "difficulty": 4, "group": "Algebra 2: Simplifying Rational Expressions \u2014 Focus", "prompt": "For all x &ne; 3 and x &ne; &minus;3, which expression is equivalent to (x&sup2; &minus; 9) / (x&sup2; &minus; 6x + 9)?", "options": ["(x + 3) / (x &minus; 3)", "(x &minus; 3) / (x + 3)", "1 / (x &minus; 3)", "&minus;9 / (&minus;6x + 9)", "1"], "answerIndex": 0, "formula": "Factor numerator &amp; denominator completely; cancel common FACTORS only (never terms!).", "trap": "Never cancel x&sup2; with x&sup2; or 9 with 9 across addition/subtraction signs.", "steps": ["Factor numerator: x&sup2; &minus; 9 = (x + 3)(x &minus; 3).", "Factor denominator: x&sup2; &minus; 6x + 9 = (x &minus; 3)&sup2; = (x &minus; 3)(x &minus; 3).", "Cancel one common factor (x &minus; 3): result is (x + 3) / (x &minus; 3)."]}, {"id": 21, "category": "Algebra", "format": "NE", "difficulty": 3, "group": "Algebra 4: Quadratics &amp; The Discriminant \u2014 Focus", "prompt": "If the quadratic equation x&sup2; + kx + 16 = 0 has exactly one real solution, what is the positive value of k?", "numericAnswer": 8, "formula": "&Delta; = b&sup2; &minus; 4ac = 0 for exactly one real solution.", "trap": "Remember the problem asks for the POSITIVE value of k (since k = &plusmn;8 both work).", "steps": ["Set discriminant to 0: k&sup2; &minus; 4(1)(16) = 0.", "k&sup2; = 64 &rArr; k = 8 or k = &minus;8.", "Positive value: k = 8."]}, {"id": 22, "category": "Algebra", "format": "QC", "difficulty": 5, "group": "Algebra 6: Telescoping Series \u2014 Focus", "prompt": "Let S = (1 &minus; 1/2) + (1/2 &minus; 1/3) + (1/3 &minus; 1/4) + &hellip; + (1/99 &minus; 1/100).", "qtyA": "S", "qtyB": "99/100", "answerIndex": 2, "formula": "Telescoping sum: list the first 3 and last 2 terms to spot internal cancellation.", "trap": "Don\u2019t get intimidated by 99 terms\u2014every middle term cancels out.", "steps": ["Pair adjacent terms: &minus;1/2 cancels +1/2, &minus;1/3 cancels +1/3, ..., &minus;1/99 cancels +1/99.", "Only the first term and last term survive: S = 1 &minus; 1/100 = 99/100.", "Compare 99/100 vs. 99/100: The two quantities are equal."]}, {"id": 23, "category": "Data Analysis", "format": "QC", "difficulty": 5, "group": "Data Analysis 10: Extremes of Probability \u2014 Focus", "prompt": "For two events A and B in a sample space, P(A) = 0.7 and P(B) = 0.6.", "qtyA": "The minimum possible value of P(A &cap; B)", "qtyB": "0.25", "answerIndex": 0, "formula": "min P(A &cap; B) = max(0, P(A) + P(B) &minus; 1) | max P(A &cap; B) = min(P(A), P(B))", "trap": "Do NOT multiply 0.7 &times; 0.6 = 0.42! You are NOT told A and B are independent.", "steps": ["Compute P(A) + P(B) &minus; 1 = 0.7 + 0.6 &minus; 1 = 0.3.", "The minimum possible overlap is max(0, 0.3) = 0.3.", "Compare 0.3 vs. 0.25: Quantity A is greater."]}, {"id": 24, "category": "Data Analysis", "format": "QC", "difficulty": 4, "group": "Data Analysis 10: Extremes of Probability \u2014 Focus", "prompt": "Two events A and B satisfy P(A) = 0.4 and P(B) = 0.5.", "qtyA": "The maximum possible value of P(A &cap; B)", "qtyB": "0.45", "answerIndex": 1, "formula": "max P(A &cap; B) = min(P(A), P(B))", "trap": "An overlap can never be larger than the smaller of the two individual probabilities.", "steps": ["Event A &cap; B is a subset of A, so P(A &cap; B) cannot exceed P(A) = 0.4.", "Since min(0.4, 0.5) = 0.4, the maximum possible value of P(A &cap; B) is 0.4.", "Compare 0.4 vs. 0.45: Quantity B is greater."]}, {"id": 25, "category": "Data Analysis", "format": "NE", "difficulty": 3, "group": "Data Analysis 6: Set Unions &amp; Inclusion-Exclusion \u2014 Focus", "prompt": "In a class of 40 students, 26 take French, 20 take Spanish, and 5 take neither language. How many students take BOTH French and Spanish?", "numericAnswer": 11, "formula": "Total = A + B &minus; Both + Neither", "trap": "Always subtract the overlap (or add Neither) so nobody is double-counted.", "steps": ["Substitute into Total = A + B &minus; Both + Neither: 40 = 26 + 20 &minus; Both + 5.", "Simplify: 40 = 51 &minus; Both.", "Both = 51 &minus; 40 = 11."]}, {"id": 26, "category": "Data Analysis", "format": "MC", "difficulty": 4, "group": "Data Analysis 7: 3-Set Overlap Wording Trap \u2014 Focus", "prompt": "In a group of 30 people, 15 like coffee (C), 12 like tea (T), and 10 like juice (J). Exactly 5 people like ONLY two of these drinks, and 2 people like all three drinks. How many people like NONE of the three drinks?", "options": ["0", "2", "4", "6", "8"], "answerIndex": 1, "formula": "Total = A + B + C &minus; (exactly two) &minus; 2(all three) + Neither", "trap": "Watch wording! \u201cEXACTLY two\u201d gets subtracted once; \u201call three\u201d gets subtracted twice.", "steps": ["Sum of individual sets: 15 + 12 + 10 = 37.", "Subtract exactly two (once) and all three (twice): 37 &minus; 5 &minus; 2(2) = 37 &minus; 9 = 28.", "Neither = Total &minus; 28 = 30 &minus; 28 = 2."]}, {"id": 27, "category": "Data Analysis", "format": "QC", "difficulty": 3, "group": "Data Analysis 8: Permutations vs. Combinations \u2014 Focus", "prompt": "A club has 6 members. Group X chooses a President, Vice President, and Treasurer (3 distinct roles). Group Y chooses a 3-person committee (identical roles).", "qtyA": "The number of ways to form Group X", "qtyB": "6 &times; (the number of ways to form Group Y)", "answerIndex": 2, "formula": "P(n, k) = k! &times; C(n, k) (Order matters = Permutation; Identical roles = Combination)", "trap": "Here k = 3, and 3! = 6, so P(6, 3) is literally 6 &times; C(6, 3)!", "steps": ["Group X (order matters): P(6, 3) = 6 &times; 5 &times; 4 = 120.", "Group Y (order does not matter): C(6, 3) = 120 / 3! = 120 / 6 = 20.", "Quantity B = 6 &times; 20 = 120.", "Compare 120 vs. 120: The two quantities are equal."]}, {"id": 28, "category": "Data Analysis", "format": "MC", "difficulty": 4, "group": "Data Analysis 11: At Least 1 (Complement) \u2014 Focus", "prompt": "A fair coin is flipped 4 times. What is the probability of getting AT LEAST one heads?", "options": ["1/16", "3/8", "1/2", "7/8", "15/16"], "answerIndex": 4, "formula": "P(at least 1) = 1 &minus; P(none)", "trap": "Listing all 15 favorable cases takes way too long\u2014always flip to the complement P(all tails).", "steps": ["P(no heads) = P(all 4 tails) = (1/2)&sup4; = 1/16.", "P(at least 1 heads) = 1 &minus; 1/16 = 15/16."]}, {"answerIndex": 0, "category": "Geometry", "difficulty": 3, "format": "QC", "formula": "Half the chord, the distance from the center, and the radius form a right triangle.", "group": "Circles", "id": 101, "prompt": "A chord of a circle has length 16. The perpendicular distance from the center of the circle to the chord is 6.", "qtyA": "The radius of the circle", "qtyB": "9", "steps": ["The perpendicular from the center bisects the chord, so half the chord is 8.", "Radius squared = 8 squared + 6 squared = 64 + 36 = 100.", "The radius is 10, which is greater than 9. Quantity A is greater."], "trap": "Using the full chord length 16 instead of half of it, 8."}, {"answerIndex": 2, "category": "Geometry", "difficulty": 4, "format": "MC", "formula": "A regular hexagon is 6 equilateral triangles with the same side length.", "group": "Polygons", "id": 102, "options": ["36&radic;3", "48&radic;3", "54&radic;3", "72&radic;3", "108&radic;3"], "prompt": "A regular hexagon has side length 6. What is its area?", "steps": ["Join the center to the vertices to get 6 equilateral triangles of side 6.", "Each triangle has area (&radic;3/4) &times; 36 = 9&radic;3.", "Total area = 6 &times; 9&radic;3 = 54&radic;3."], "trap": "Treating the hexagon as 6 triangles with height 6, instead of height 3&radic;3."}, {"category": "Coord Geo", "difficulty": 4, "format": "NE", "formula": "Point-slope form: y - y1 = m(x - x1). Set y = 0 at the x-intercept.", "group": "Lines", "id": 103, "numericAnswer": 2.75, "prompt": "A line passes through the point (2, -3) and has slope 4. What is the x-coordinate of its x-intercept? Give the answer as a decimal.", "steps": ["The line is y + 3 = 4(x - 2).", "At the x-intercept y = 0, so 3 = 4x - 8.", "Then 4x = 11 and x = 11/4 = 2.75."], "trap": "Setting x = 0, which gives the y-intercept instead."}, {"answerIndex": 1, "category": "Geometry", "difficulty": 5, "format": "QC", "formula": "For a common external tangent, length squared = (distance between centers) squared minus (difference of radii) squared.", "group": "Circles", "id": 104, "prompt": "Two circles with radii 5 and 3 are externally tangent to each other. A common external tangent touches the larger circle at one point and the smaller circle at another point.", "qtyA": "The length of the tangent segment between the two points of tangency", "qtyB": "7.8", "steps": ["The centers are 5 + 3 = 8 apart, and the radii differ by 5 - 3 = 2.", "Tangent length squared = 64 - 4 = 60, so the length is &radic;60.", "Since 7.8 squared = 60.84, which is more than 60, &radic;60 is less than 7.8. Quantity B is greater."], "trap": "Using the sum of the radii, 8, in place of the difference, 2; or rounding &radic;60 up past 7.8."}, {"answerIndex": 2, "category": "Geometry", "difficulty": 4, "format": "MC", "formula": "Cylinder volume = &pi;r&sup2;h. Sphere volume = (4/3)&pi;r&sup3;.", "group": "3D Solids", "id": 105, "options": ["3/2", "2", "5/2", "3", "10/3"], "prompt": "A right circular cylinder has radius 3 and height 10. A sphere has radius 3. What is the ratio of the volume of the cylinder to the volume of the sphere?", "steps": ["Cylinder volume = &pi; &times; 9 &times; 10 = 90&pi;.", "Sphere volume = (4/3)&pi; &times; 27 = 36&pi;.", "The ratio is 90&pi; / 36&pi; = 5/2."], "trap": "Forgetting the 4/3 factor in the sphere volume, which gives the wrong ratio 10/3."}, {"category": "Geometry", "difficulty": 5, "format": "NE", "formula": "Heron's formula: with semiperimeter s, area = &radic;[s(s-a)(s-b)(s-c)].", "group": "Triangles", "id": 106, "numericAnswer": 84, "prompt": "A triangle has side lengths 13, 14, and 15. What is its area?", "steps": ["The semiperimeter is (13 + 14 + 15)/2 = 21.", "Area = &radic;[21 &times; 8 &times; 7 &times; 6] = &radic;7056.", "&radic;7056 = 84, since 84 squared = 7056."], "trap": "Assuming the triangle is right-angled and using two sides as base and height."}, {"answerIndex": 1, "category": "Coord Geo", "difficulty": 4, "format": "QC", "formula": "Complete the square: x&sup2; - 6x + 5 = (x - 3)&sup2; - 4.", "group": "Parabolas", "id": 107, "prompt": "The parabola is given by y = x&sup2; - 6x + 5.", "qtyA": "The minimum value of y", "qtyB": "-3", "steps": ["Complete the square: y = (x - 3)&sup2; - 9 + 5 = (x - 3)&sup2; - 4.", "A square is never negative, so the minimum y is -4.", "-4 is less than -3. Quantity B is greater."], "trap": "Reading the constant 5 as the minimum, or stopping at the vertex x-value 3."}, {"answerIndex": 2, "category": "Geometry", "difficulty": 5, "format": "MC", "formula": "An angle inscribed in a semicircle is a right angle; then use the Pythagorean theorem.", "group": "Circles", "id": 108, "options": ["15", "20", "24", "30", "40"], "prompt": "Points A, B, and C lie on a circle. Segment BC is a diameter of length 10, and AB has length 6. What is the area of triangle ABC?", "steps": ["Angle A intercepts a semicircle, so angle A is 90 degrees.", "By Pythagoras, AC squared = 100 - 36 = 64, so AC = 8.", "Area = (1/2) &times; 6 &times; 8 = 24."], "trap": "Using the diameter 10 as a leg of the triangle, or using radius 5 as a side."}, {"category": "Coord Geo", "difficulty": 4, "format": "NE", "formula": "Complete the square in x and in y to get (x - h)&sup2; + (y - k)&sup2; = r&sup2;.", "group": "Circles", "id": 109, "numericAnswer": 5, "prompt": "A circle has equation x&sup2; + y&sup2; - 6x + 4y - 12 = 0. What is its radius?", "steps": ["Group terms: (x&sup2; - 6x + 9) + (y&sup2; + 4y + 4) = 12 + 9 + 4.", "This is (x - 3)&sup2; + (y + 2)&sup2; = 25.", "So r&sup2; = 25 and the radius is 5."], "trap": "Taking &radic;12, or forgetting to add the completed-square constants 9 and 4 to the right side."}, {"answerIndex": 2, "category": "Geometry", "difficulty": 3, "format": "MC", "formula": "The exterior angles of any convex polygon sum to 360 degrees.", "group": "Polygons", "id": 110, "options": ["36", "54", "72", "108", "144"], "prompt": "What is the measure, in degrees, of each exterior angle of a regular pentagon?", "steps": ["The 5 exterior angles are equal and sum to 360 degrees.", "Each exterior angle is 360/5 = 72 degrees."], "trap": "Giving the interior angle, 108 degrees, instead of the exterior angle."}, {"answerIndex": 1, "category": "Geometry", "difficulty": 5, "format": "QC", "formula": "Square area = (diagonal squared)/2. Circle area = &pi;r&sup2; with r = 5.", "group": "Circles", "id": 111, "prompt": "A square has diagonal 10. A circle has diameter 10.", "qtyA": "The area of the square", "qtyB": "The area of the circle", "steps": ["If the side is s, then 2s&sup2; = 100, so the square's area s&sup2; = 50.", "The circle has radius 5, so its area is 25&pi;, about 78.5.", "78.5 is greater than 50. Quantity B is greater."], "trap": "Treating the diagonal 10 as the side of the square, giving area 100."}, {"answerIndex": 2, "category": "Coord Geo", "difficulty": 4, "format": "MC", "formula": "Perpendicular slopes are negative reciprocals of each other.", "group": "Lines", "id": 112, "options": ["-3/2", "-2/3", "2/3", "3/2", "1"], "prompt": "A line passes through (-1, 4) and (3, -2). What is the slope of a line perpendicular to it?", "steps": ["The given slope is (-2 - 4)/(3 - (-1)) = -6/4 = -3/2.", "The negative reciprocal of -3/2 is 2/3."], "trap": "Taking the reciprocal without changing the sign, or changing the sign without taking the reciprocal."}, {"category": "Geometry", "difficulty": 5, "format": "NE", "formula": "Lateral surface area of a cone = &pi; r l, where l is the slant height.", "group": "3D Solids", "id": 113, "numericAnswer": 60, "prompt": "A right circular cone has base radius 6 and height 8. Its lateral (curved) surface area equals k&pi;. What is k?", "steps": ["The slant height is &radic;(6&sup2; + 8&sup2;) = &radic;100 = 10.", "Lateral area = &pi; &times; 6 &times; 10 = 60&pi;, so k = 60."], "trap": "Using the height 8 in place of the slant height, or adding the base area."}, {"answerIndices": [0, 2, 4], "category": "Geometry", "difficulty": 4, "format": "SOM", "formula": "Triangle inequality: the sum of the two shorter sides must exceed the longest side.", "group": "Triangles", "id": 114, "options": ["3, 4, 6", "2, 3, 6", "5, 5, 9", "4, 7, 11", "6, 8, 10"], "prompt": "Which of the following triples could be the side lengths of a (non-degenerate) triangle? Indicate all such triples.", "steps": ["3 + 4 = 7, which exceeds 6: yes.", "2 + 3 = 5, which is less than 6: no.", "5 + 5 = 10, which exceeds 9: yes.", "4 + 7 = 11, equal to the longest side: no.", "6 + 8 = 14, which exceeds 10: yes."], "trap": "Accepting 4, 7, 11, where 4 + 7 = 11 gives a flat, degenerate figure, not a triangle."}, {"answerIndex": 3, "category": "Algebra", "difficulty": 4, "format": "QC", "formula": "|x - 2| = 5 means x - 2 = 5 or x - 2 = -5.", "group": "Absolute Value", "id": 115, "prompt": "x satisfies |x - 2| = 5.", "qtyA": "x", "qtyB": "0", "steps": ["Either x - 2 = 5, giving x = 7, or x - 2 = -5, giving x = -3.", "x = 7 is greater than 0, but x = -3 is less than 0.", "The relationship cannot be determined."], "trap": "Solving only x - 2 = 5 and missing the second solution."}, {"answerIndex": 1, "category": "Algebra", "difficulty": 5, "format": "MC", "formula": "For x&sup2; + bx + c = 0, the roots sum to -b and multiply to c. Also 1/r + 1/s = (r + s)/(rs).", "group": "Quadratics", "id": 116, "options": ["3/7", "7/3", "-7/3", "10/3", "1/3"], "prompt": "The equation x&sup2; - 7x + 3 = 0 has roots r and s. What is 1/r + 1/s?", "steps": ["The roots sum to 7 and their product is 3.", "1/r + 1/s = (r + s)/(rs) = 7/3."], "trap": "Using -7 as the sum of the roots instead of 7."}, {"category": "Algebra", "difficulty": 4, "format": "NE", "formula": "2^(x+1) = 2 &times; 2^x, so factor out 2^x.", "group": "Exponents", "id": 117, "numericAnswer": 4, "prompt": "If 2 raised to the power (x + 1), plus 2 raised to the power x, equals 48, what is x?", "steps": ["2^(x+1) + 2^x = 2&times;2^x + 2^x = 3&times;2^x.", "So 3&times;2^x = 48 and 2^x = 16.", "Therefore x = 4."], "trap": "Adding the exponents or treating 2^(x+1) + 2^x as 2^(2x+1)."}, {"answerIndex": 0, "category": "Algebra", "difficulty": 5, "format": "QC", "formula": "For a number between 0 and 1, higher powers get smaller and roots get larger.", "group": "Inequalities", "id": 118, "prompt": "0 &lt; x &lt; 1.", "qtyA": "&radic;x", "qtyB": "x&sup2;", "steps": ["Test x = 1/4: &radic;x = 1/2 and x&sup2; = 1/16.", "In general for 0 &lt; x &lt; 1, &radic;x &gt; x &gt; x&sup2;.", "Quantity A is greater."], "trap": "Assuming squaring always makes a number bigger, which fails between 0 and 1."}, {"answerIndex": 2, "category": "Algebra", "difficulty": 4, "format": "MC", "formula": "Evaluate the inside function first, then apply the outside function.", "group": "Functions", "id": 119, "options": ["2", "7", "10", "14", "25"], "prompt": "f(x) = 3x - 5 and g(x) = x&sup2; + 1. What is f(g(2))?", "steps": ["First g(2) = 4 + 1 = 5.", "Then f(5) = 15 - 5 = 10."], "trap": "Computing g(f(2)) = 2 instead, which reverses the order."}, {"category": "Algebra", "difficulty": 5, "format": "NE", "formula": "Each step adds the common difference d; from term 5 to term 12 is 7 steps.", "group": "Sequences", "id": 120, "numericAnswer": 77, "prompt": "In an arithmetic sequence, the 5th term is 17 and the 12th term is 45. What is the 20th term?", "steps": ["From term 5 to term 12 the value rises by 28 over 7 steps, so d = 4.", "Term 20 is 8 steps past term 12.", "Term 20 = 45 + 8&times;4 = 77."], "trap": "Dividing 45 - 17 by 12 - 5 = 7 correctly, but then counting 20 steps instead of 8 steps past term 12."}, {"answerIndex": 3, "category": "Algebra", "difficulty": 4, "format": "QC", "formula": "Test values on both sides of where x&sup2; = -4x, namely x = -4.", "group": "Inequalities", "id": 121, "prompt": "x &lt; -2.", "qtyA": "x&sup2;", "qtyB": "-4x", "steps": ["If x = -3, then x&sup2; = 9 and -4x = 12, so Quantity B is greater.", "If x = -10, then x&sup2; = 100 and -4x = 40, so Quantity A is greater.", "Both cases satisfy x &lt; -2, so the relationship cannot be determined."], "trap": "Testing only one value, such as x = -3, and assuming the result always holds."}, {"answerIndex": 3, "category": "Algebra", "difficulty": 5, "format": "MC", "formula": "Write both sides as powers of 3: 9 = 3&sup2; and 27 = 3&sup3;.", "group": "Exponents", "id": 122, "options": ["-3", "0", "1", "3", "6"], "prompt": "If 9 raised to the power x equals 27 raised to the power (x - 1), what is x?", "steps": ["9^x = 3^(2x) and 27^(x-1) = 3^(3x-3).", "Equal powers of 3 have equal exponents: 2x = 3x - 3.", "So x = 3."], "trap": "Equating x with x - 1 directly without converting to the same base."}, {"answerIndices": [2, 3], "category": "Algebra", "difficulty": 4, "format": "SOM", "formula": "Factor: (x - 2)(x - 3) &lt; 0 exactly when x is strictly between 2 and 3.", "group": "Quadratics", "id": 123, "options": ["1", "2", "2.5", "2.9", "4"], "prompt": "Which of the following values of x satisfy x&sup2; - 5x + 6 &lt; 0? Indicate all such values.", "steps": ["x&sup2; - 5x + 6 = (x - 2)(x - 3), with roots 2 and 3.", "The upward parabola is negative strictly between its roots.", "Only 2.5 and 2.9 lie strictly between 2 and 3."], "trap": "Including the endpoints 2 and 3, where the expression equals 0, not less than 0."}, {"category": "Algebra", "difficulty": 5, "format": "NE", "formula": "Square both sides, solve the quadratic, then check each candidate in the original equation.", "group": "Roots", "id": 124, "numericAnswer": 9, "prompt": "&radic;(x + 7) = x - 5. What is x?", "steps": ["Squaring: x + 7 = x&sup2; - 10x + 25, so x&sup2; - 11x + 18 = 0.", "Factor: (x - 2)(x - 9) = 0, giving candidates 2 and 9.", "Check x = 2: left side 3, right side -3, so reject it. Check x = 9: left side 4, right side 4. So x = 9."], "trap": "Accepting both roots of the squared equation; one is extraneous because a square root cannot equal a negative number."}, {"answerIndex": 2, "category": "Data Analysis", "difficulty": 3, "format": "MC", "formula": "Mean = sum divided by count. Median = middle value of the ordered list.", "group": "Statistics", "id": 125, "options": ["-1", "0", "1", "2", "3"], "prompt": "A data set consists of 4, 7, 7, 10, 12. What is the mean minus the median?", "steps": ["The sum is 40, so the mean is 40/5 = 8.", "The ordered list is already sorted, so the median is the middle value, 7.", "Mean minus median = 8 - 7 = 1."], "trap": "Using the mode, 7, or the midrange, 8, in place of one of the two quantities."}, {"answerIndex": 1, "category": "Data Analysis", "difficulty": 4, "format": "QC", "formula": "About 68 percent of a normal distribution lies within 1 standard deviation of the mean; about 95 percent lies within 2.", "group": "Normal Distribution", "id": 126, "prompt": "Scores are normally distributed with mean 100 and standard deviation 15.", "qtyA": "The percent of scores between 85 and 115", "qtyB": "95 percent", "steps": ["85 and 115 are each exactly 1 standard deviation from the mean 100.", "About 68 percent of scores lie in that range.", "68 percent is less than 95 percent. Quantity B is greater."], "trap": "Confusing the 1-standard-deviation range (68 percent) with the 2-standard-deviation range (95 percent)."}, {"answerIndex": 1, "category": "Data Analysis", "difficulty": 5, "format": "MC", "formula": "Multiply the probability of red on the first draw by the probability of red on the second draw, updating the counts.", "group": "Probability", "id": 127, "options": ["25/64", "5/14", "3/8", "5/8", "10/21"], "prompt": "A bag contains 5 red marbles and 3 blue marbles. Two marbles are drawn at random without replacement. What is the probability that both are red?", "steps": ["First draw red: 5/8.", "Then 4 red marbles remain out of 7 total: 4/7.", "Probability = (5/8)(4/7) = 20/56 = 5/14."], "trap": "Using 5/8 twice, as if the first marble were replaced, giving 25/64."}, {"category": "Data Analysis", "difficulty": 4, "format": "NE", "formula": "Multiply the number of ways to choose the women by the number of ways to choose the men.", "group": "Counting", "id": 128, "numericAnswer": 150, "prompt": "A committee must contain exactly 2 women chosen from 5 women and exactly 2 men chosen from 6 men. How many different committees are possible?", "steps": ["Ways to choose 2 women from 5: (5&times;4)/2 = 10.", "Ways to choose 2 men from 6: (6&times;5)/2 = 15.", "Total committees = 10 &times; 15 = 150."], "trap": "Adding the two counts instead of multiplying, or counting order within each pair."}, {"answerIndices": [0, 1, 2, 4], "category": "Data Analysis", "difficulty": 5, "format": "SOM", "formula": "Variance is the average of squared deviations from the mean; standard deviation is its square root.", "group": "Statistics", "id": 129, "options": ["The mean is 6", "The median is 6", "The range is 8", "The standard deviation is 8", "The population variance is 8"], "prompt": "Consider the data set 2, 4, 6, 8, 10. Which of the following statements are true? Indicate all such statements.", "steps": ["Mean = 30/5 = 6 and the median is the middle value, 6.", "Range = 10 - 2 = 8.", "Squared deviations from 6 are 16, 4, 0, 4, 16, averaging to 40/5 = 8, the population variance.", "The standard deviation is &radic;8, about 2.83, not 8."], "trap": "Confusing variance with standard deviation: the variance is 8, so the standard deviation is &radic;8, not 8."}, {"answerIndex": 2, "category": "Data Analysis", "difficulty": 4, "format": "MC", "formula": "Percent decrease = (amount of decrease)/(starting value) &times; 100.", "group": "Data Interpretation", "id": 130, "options": ["30 percent", "33 1/3 percent", "40 percent", "50 percent", "60 percent"], "prompt": "A company's quarterly sales, in thousands of dollars, were: first quarter 120, second quarter 150, third quarter 90, fourth quarter 140. By what percent did sales decrease from the second quarter to the third quarter?", "steps": ["Sales fell from 150 to 90, a decrease of 60.", "Percent decrease = 60/150 = 0.40.", "That is a 40 percent decrease."], "trap": "Dividing the decrease 60 by the ending value 90, giving 66 2/3 percent, or by the wrong quarter."}, {"answerIndex": 2, "category": "Data Analysis", "difficulty": 5, "format": "QC", "formula": "Adding a constant shifts the mean but does not change the spread.", "group": "Statistics", "id": 131, "prompt": "Set B is formed by adding 10 to every value in Set A. Neither set is empty.", "qtyA": "The standard deviation of Set A", "qtyB": "The standard deviation of Set B", "steps": ["Every value and the mean both increase by 10.", "So each value's deviation from the mean is unchanged.", "The standard deviations are equal."], "trap": "Assuming the standard deviation also increases by 10, as the mean does."}, {"category": "Data Analysis", "difficulty": 4, "format": "NE", "formula": "Weighted average: total points divided by total students.", "group": "Statistics", "id": 132, "numericAnswer": 86, "prompt": "One class of 20 students has an average score of 80. Another class of 30 students has an average score of 90. What is the average score of all 50 students combined?", "steps": ["Total points = 20&times;80 + 30&times;90 = 1600 + 2700 = 4300.", "Combined average = 4300/50 = 86."], "trap": "Averaging 80 and 90 to get 85, ignoring that the classes have different sizes."}, {"answerIndex": 2, "category": "Arithmetic", "difficulty": 3, "format": "QC", "formula": "Any multiple of 6 is also a multiple of 3.", "group": "Divisibility", "id": 133, "prompt": "The integer n is divisible by 6.", "qtyA": "The remainder when n is divided by 3", "qtyB": "0", "steps": ["n = 6k for some integer k, so n = 3(2k).", "Thus n is a multiple of 3 and the remainder is 0.", "The quantities are equal."], "trap": "Thinking divisibility by 6 says nothing about division by 3."}, {"answerIndex": 1, "category": "Arithmetic", "difficulty": 4, "format": "MC", "formula": "Apply the multipliers in sequence: 1.20 then 0.80.", "group": "Percent", "id": 134, "options": ["80 percent", "96 percent", "100 percent", "104 percent", "120 percent"], "prompt": "The price of an item is increased by 20 percent, and the new price is then decreased by 20 percent. The final price is what percent of the original price?", "steps": ["Start with 100. After a 20 percent increase the price is 120.", "A 20 percent decrease removes 24, leaving 96.", "The final price is 96 percent of the original."], "trap": "Assuming a 20 percent increase and a 20 percent decrease cancel out; the decrease applies to a larger base."}, {"category": "Arithmetic", "difficulty": 5, "format": "NE", "formula": "The number minus 3 must be a common multiple of 4, 6, and 9; use their least common multiple.", "group": "Remainders", "id": 135, "numericAnswer": 39, "prompt": "What is the smallest two-digit positive integer that leaves a remainder of 3 when divided by 4, by 6, and by 9?", "steps": ["Let the number be m. Then m - 3 is divisible by 4, 6, and 9.", "The least common multiple of 4, 6, and 9 is 36, so m - 3 is a multiple of 36.", "m = 3 is one-digit, so the smallest two-digit choice is m - 3 = 36, giving m = 39. Check: 39 leaves remainder 3 upon division by 4, by 6, and by 9."], "trap": "Multiplying 4 &times; 6 &times; 9 = 216 instead of finding the least common multiple, 36; also note 3 itself works but is not two-digit."}, {"answerIndices": [0, 2, 4], "category": "Arithmetic", "difficulty": 4, "format": "SOM", "formula": "A number is divisible by 12 exactly when it is divisible by both 3 and 4.", "group": "Divisibility", "id": 136, "options": ["72", "90", "108", "126", "144"], "prompt": "Which of the following integers are divisible by 12? Indicate all such integers.", "steps": ["72 = 12&times;6: yes.", "90 is not divisible by 4: no.", "108 = 12&times;9: yes.", "126 is not divisible by 4: no.", "144 = 12&times;12: yes."], "trap": "Accepting 90 and 126, which are divisible by 3 (and by 6) but not by 4."}];
+// Shared elite arena engine. DATA and CONFIG injected by builder.
+const STORAGE_KEY = CONFIG.storageKey;
+const QC_OPTIONS = ['Quantity A is greater.','Quantity B is greater.','The two quantities are equal.','The relationship cannot be determined from the information given.'];
+let state = {score:0, streak:0, qStats:{}, dailyDone:{}};
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r){const p=JSON.parse(r); if(p&&typeof p==='object') state={score:p.score||0,streak:p.streak||0,qStats:p.qStats||{},dailyDone:p.dailyDone||{}};}}catch(e){} }
+function saveState(){ try{localStorage.setItem(STORAGE_KEY, JSON.stringify(state));}catch(e){} }
+function getStat(id){ if(!state.qStats[id]) state.qStats[id]={seen:0,correct:0,wrong:0,streak:0,totalTime:0}; return state.qStats[id]; }
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffled(arr,rand){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dailyItems(dateStr){
+  const rand=rng(hashStr(CONFIG.storageKey+':'+dateStr));
+  if(CONFIG.kind==='quant'){
+    // stratified: ensure geometry-heavy, mostly Diff4-5
+    const pool=shuffled(DATA,rand);
+    const pick=[]; const used=new Set();
+    const take=(pred,n)=>{for(const q of pool){if(pick.length>=12)break; if(!used.has(q.id)&&pred(q)&&pick.filter(pred).length<n){pick.push(q);used.add(q.id);}}};
+    take(q=>q.category==='Geometry'||q.category==='Coord Geo',5);
+    take(q=>q.category==='Algebra',3);
+    take(q=>q.category==='Data Analysis',2);
+    take(q=>q.difficulty>=4,10);
+    for(const q of pool){if(pick.length>=12)break; if(!used.has(q.id)){pick.push(q);used.add(q.id);}}
+    return shuffled(pick,rand);
+  } else {
+    const longs=DATA.passages.filter(p=>p.length==='long'), shorts=DATA.passages.filter(p=>p.length==='short');
+    const lp=shuffled(longs,rand)[0], sp=shuffled(shorts,rand)[0];
+    return lp.questions.concat(sp.questions);
+  }
+}
+function gateUnlock(s1correct){ return s1correct>=9; }
+function section1Items(rand){
+  rand=rand||Math.random;
+  if(CONFIG.kind==='quant'){
+    const pool=shuffled(DATA,rand); const pick=[];const used=new Set();
+    const take=(pred,n)=>{for(const q of pool){if(!used.has(q.id)&&pred(q)&&pick.filter(pred).length<n&&pick.length<12){pick.push(q);used.add(q.id);}}};
+    take(q=>q.difficulty===3,3); take(q=>q.difficulty===4,5); take(q=>q.difficulty===5,4);
+    for(const q of pool){if(pick.length>=12)break;if(!used.has(q.id)){pick.push(q);used.add(q.id);}}
+    return shuffled(pick,rand);
+  } else {
+    // pick passages (grouped) totaling closest to 12, plus TC/SE fill
+    const ps=shuffled(DATA.passages,rand); let items=[];
+    for(const p of ps){ if(items.length+p.questions.length<=10) items=items.concat(p.questions); if(items.length>=9)break; }
+    const tc=shuffled(DATA.tcse,rand);
+    while(items.length<12 && tc.length) items.push(tc.pop());
+    return items.slice(0,12);
+  }
+}
+function section2Items(hard, excludeIds, rand){
+  rand=rand||Math.random;
+  if(CONFIG.kind==='quant'){
+    let pool=DATA.filter(q=>!excludeIds.has(q.id)&&(hard?q.difficulty>=4:q.difficulty<=4));
+    pool=shuffled(pool,rand);
+    if(hard){ const d5=pool.filter(q=>q.difficulty===5), d4=pool.filter(q=>q.difficulty===4);
+      return shuffled(d5.slice(0,7).concat(d4.slice(0,8)),rand).slice(0,15); }
+    const d3=pool.filter(q=>q.difficulty<=3), d4=pool.filter(q=>q.difficulty===4);
+    return shuffled(d3.slice(0,6).concat(d4.slice(0,9)),rand).slice(0,15);
+  } else {
+    const ps=shuffled(DATA.passages.filter(p=>p.questions.some(q=>!excludeIds.has(q.id))),rand);
+    let items=[];
+    for(const p of ps){ const qs=p.questions.filter(q=>!excludeIds.has(q.id)&&(hard?q.difficulty>=4:true));
+      if(qs.length&&items.length+qs.length<=13) items=items.concat(qs); if(items.length>=11)break; }
+    const tc=shuffled(DATA.tcse.filter(q=>!excludeIds.has(q.id)),rand);
+    while(items.length<15&&tc.length) items.push(tc.pop());
+    // if still short (hard filter), top up with any remaining RC
+    if(items.length<15){ const rest=shuffled(allItems().filter(q=>!excludeIds.has(q.id)&&!items.includes(q)),rand);
+      while(items.length<15&&rest.length) items.push(rest.pop()); }
+    return items.slice(0,15);
+  }
+}
+function allItems(){ return CONFIG.kind==='quant'?DATA:DATA.passages.flatMap(p=>p.questions).concat(DATA.tcse); }
+function weightFor(q){ const st=state.qStats[q.id]; if(!st||!st.seen) return 7;
+  const acc=st.correct/st.seen; let w=1+st.wrong*2.5+(1-acc)*4;
+  if(st.streak>=3) w*=0.2; else if(st.streak===2) w*=0.5; return Math.max(w,0.2); }
+function pickDrill(excludeId){
+  let pool=allItems(); if(CONFIG.drillFilter&&CONFIG.drillFilter!=='ALL') pool=pool.filter(q=>(q.category||q.type)===CONFIG.drillFilter||q.format===CONFIG.drillFilter);
+  if(pool.length>1&&excludeId!=null) pool=pool.filter(q=>q.id!==excludeId);
+  let total=0; const ws=pool.map(q=>{const w=weightFor(q);total+=w;return w;});
+  let r=Math.random()*total; for(let i=0;i<pool.length;i++){r-=ws[i]; if(r<=0)return pool[i];}
+  return pool[pool.length-1];
+}
+// ---- session ----
+let mode='daily', queue=[], qIndex=0, current=null, answered=false, peeked=false, selected=new Set();
+let timerInt=null, elapsed=0, sectionDeadline=null, sessionLog=[], gatePhase=0, s1Correct=0, s1Total=12;
+function fmt(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function startMode(m){
+  mode=m; gatePhase=0; sessionLog=[]; qIndex=0;
+  document.querySelectorAll('.mode-pill').forEach(p=>p.classList.toggle('active',p.dataset.mode===m));
+  document.getElementById('summary-box').classList.remove('visible');
+  if(m==='daily'){ queue=dailyItems(todayStr()); sectionDeadline=null; }
+  else if(m==='gate'){ queue=section1Items(); gatePhase=1; s1Total=queue.length; sectionDeadline=Date.now()+21*60*1000; }
+  else { queue=[]; sectionDeadline=null; }
+  document.getElementById('mode-note').textContent =
+    m==='daily'?CONFIG.dailyNote+' ('+todayStr()+')'+(state.dailyDone[todayStr()]?' — already completed today, replay freely.':'') :
+    m==='gate'?'Section 1: 12 questions, 21 minutes. Score 9+ to unlock the Hard Section 2 (15 Q, 26 min) — that gate is what capped Q154. Protect pacing: guess and move at 2:00.' :
+    'Adaptive drill: missed and unseen items come back more often; mastered (3 in a row) fade out.';
+  nextItem(true);
+}
+function nextItem(first){
+  if(mode==='drill'){ current=pickDrill(current?current.id:null); render(current); return; }
+  if(qIndex>=queue.length){ finishQueue(); return; }
+  current=queue[qIndex]; render(current);
+}
+function finishQueue(){
+  stopTimer();
+  if(mode==='gate'&&gatePhase===1){
+    s1Correct=sessionLog.filter(x=>x.correct).length;
+    const hard=gateUnlock(s1Correct);
+    const exclude=new Set(queue.map(q=>q.id));
+    queue=section2Items(hard,exclude); qIndex=0; gatePhase=2;
+    sectionDeadline=Date.now()+26*60*1000;
+    showSummary((hard?'🔓 Hard Section 2 unlocked':'Medium Section 2'),
+      'Section 1: '+s1Correct+'/'+s1Total+(hard?' — gate cleared. This is the pool where 165+ lives.':' — below the 9/12 gate. On the real test this caps your ceiling; pacing and Geometry are the fix.')+
+      '<br><br>Section 2: '+queue.length+' questions, 26 minutes.'+(hard?' Difficulty 4–5.':' Mixed difficulty.'), 'Start Section 2 →', ()=>{document.getElementById('summary-box').classList.remove('visible'); nextItem();});
+    return;
+  }
+  if(mode==='daily'){ state.dailyDone[todayStr()]=true; saveState(); }
+  const correct=sessionLog.filter(x=>x.correct).length, total=sessionLog.length;
+  let extra='';
+  if(mode==='gate'){
+    const hard=gateUnlock(s1Correct);
+    extra='<br><br><strong>Estimated '+(CONFIG.kind==='quant'?'Quant':'Verbal')+' band (estimate only, not an official score): '+estimateBand(correct,total,hard)+'</strong>';
+  }
+  const cats={}; sessionLog.forEach(x=>{const c=x.q.category||x.q.type||'RC'; cats[c]=cats[c]||[0,0]; cats[c][1]++; if(x.correct)cats[c][0]++;});
+  const catHtml=Object.entries(cats).map(([c,v])=>c+': '+v[0]+'/'+v[1]).join(' · ');
+  const slow=sessionLog.filter(x=>x.time>120);
+  const pace=slow.length?'<br><br>⏱ Pacing flags (&gt;2:00): '+slow.map(x=>'Q'+x.q.id+' ('+fmt(x.time)+')').join(', ')+'. On test day: guess, flag, move.' : '<br><br>⏱ No pacing flags — every question under 2:00.';
+  showSummary('Session complete: '+correct+'/'+total, catHtml+pace+extra, mode==='daily'?'Drill weak spots →':'Play again →',
+    ()=>startMode(mode==='daily'?'drill':mode));
+}
+function estimateBand(correct,total,hard){
+  const pct=total?correct/total:0;
+  if(CONFIG.kind==='quant'){
+    if(hard&&pct>=0.85)return '165–170'; if(hard&&pct>=0.74)return '162–166'; if(hard&&pct>=0.63)return '159–163';
+    if(!hard&&pct>=0.78)return '158–162'; if(pct>=0.6)return '155–160'; if(pct>=0.45)return '151–156'; return 'below 151';
+  } else {
+    if(hard&&pct>=0.85)return '163–168'; if(hard&&pct>=0.74)return '160–164'; if(hard&&pct>=0.63)return '157–161';
+    if(!hard&&pct>=0.78)return '156–160'; if(pct>=0.6)return '153–158'; if(pct>=0.45)return '150–155'; return 'below 150';
+  }
+}
+function showSummary(title,html,btnLabel,onBtn){
+  document.getElementById('arena-card').style.display='none';
+  const box=document.getElementById('summary-box'); box.classList.add('visible');
+  document.getElementById('summary-title').textContent=title;
+  document.getElementById('summary-body').innerHTML=html;
+  const b=document.getElementById('summary-btn'); b.textContent=btnLabel;
+  b.onclick=()=>{document.getElementById('arena-card').style.display=''; onBtn();};
+}
+function render(q){ current=q;
+  answered=false; peeked=false; selected=new Set();
+  const pos = mode==='drill' ? 'Drill' : ((mode==='gate'?'Section '+gatePhase+' · ':'')+'Question '+(qIndex+1)+' of '+queue.length);
+  document.getElementById('q-counter').textContent=pos;
+  document.getElementById('q-cat').textContent=q.category||q.type||'RC';
+  const d=document.getElementById('q-diff'); d.textContent='Difficulty '+q.difficulty+'/5'; d.className='badge diff-'+q.difficulty;
+  document.getElementById('q-fmt').textContent={QC:'Quant Comparison',MC:'Multiple Choice',NE:'Numeric Entry',SOM:'Select One or More'}[q.format]||q.format;
+  const pass=document.getElementById('passage-box');
+  if(q.passage){ pass.style.display=''; document.getElementById('passage-title').textContent=q.passageTitle||'Passage';
+    document.getElementById('passage-text').innerHTML=q.passage; document.getElementById('passage-meta').textContent=q.passageMeta||''; }
+  else pass.style.display='none';
+  document.getElementById('q-prompt').innerHTML=q.prompt;
+  document.getElementById('peek-box').classList.remove('visible');
+  document.getElementById('peek-text').innerHTML=q.formula||q.hint||'';
+  document.getElementById('btn-peek').textContent=CONFIG.peekLabel;
+  document.getElementById('solution-box').classList.remove('visible');
+  document.getElementById('btn-reveal').disabled=false;
+  document.getElementById('btn-next').textContent=(mode!=='drill'&&qIndex>=queue.length-1)?'Finish →':'Next Question →';
+  const qc=document.getElementById('qc-grid'), list=document.getElementById('options-list'),
+        num=document.getElementById('numeric-wrap'), som=document.getElementById('som-submit');
+  list.innerHTML=''; som.style.display='none';
+  if(q.format==='QC'){ qc.style.display='grid'; document.getElementById('qc-a').innerHTML=q.qtyA; document.getElementById('qc-b').innerHTML=q.qtyB;
+    num.style.display='none'; list.style.display='grid'; choiceButtons(QC_OPTIONS); }
+  else if(q.format==='MC'){ qc.style.display='none'; num.style.display='none'; list.style.display='grid'; choiceButtons(q.options); }
+  else if(q.format==='SOM'){ qc.style.display='none'; num.style.display='none'; list.style.display='grid'; somButtons(q.options); som.style.display=''; som.disabled=true; }
+  else { qc.style.display='none'; list.style.display='none'; num.style.display='flex';
+    const inp=document.getElementById('numeric-input'); inp.value=''; inp.disabled=false; inp.className='numeric-input';
+    document.getElementById('numeric-submit').disabled=false; }
+  startTimer();
+}
+function choiceButtons(options){
+  const list=document.getElementById('options-list');
+  options.forEach((opt,i)=>{ const b=document.createElement('button'); b.className='opt-btn';
+    b.innerHTML='<span class="opt-key">'+'ABCDEF'[i]+'</span><span>'+opt+'</span>';
+    b.onclick=()=>answer(i===current.answerIndex,[i]); list.appendChild(b); });
+}
+function somButtons(options){
+  const list=document.getElementById('options-list');
+  options.forEach((opt,i)=>{ const b=document.createElement('button'); b.className='opt-btn';
+    b.innerHTML='<span class="opt-key">☐</span><span>'+opt+'</span>';
+    b.onclick=()=>{ if(answered)return;
+      if(selected.has(i)){selected.delete(i);b.classList.remove('selected');b.querySelector('.opt-key').textContent='☐';}
+      else{selected.add(i);b.classList.add('selected');b.querySelector('.opt-key').textContent='☑';}
+      document.getElementById('som-submit').disabled=selected.size===0; };
+    list.appendChild(b); });
+}
+function submitSOM(){
+  const want=new Set(current.answerIndices);
+  const ok=selected.size===want.size&&[...selected].every(i=>want.has(i));
+  answer(ok,[...selected]);
+}
+function submitNumeric(){
+  if(answered)return; const inp=document.getElementById('numeric-input'); const raw=inp.value.trim(); if(!raw)return;
+  const v=Number(raw.replace(',','')); if(Number.isNaN(v))return;
+  answer(Math.abs(v-current.numericAnswer)<1e-6,[]);
+}
+function answer(isCorrect,picked){
+  if(answered)return; answered=true; stopTimer();
+  markButtons(picked);
+  if(current.format==='NE'){ const inp=document.getElementById('numeric-input'); inp.disabled=true;
+    inp.classList.add(isCorrect?'correct':'wrong'); document.getElementById('numeric-submit').disabled=true; }
+  document.getElementById('som-submit').disabled=true;
+  record(isCorrect,false); showSolution(isCorrect?'correct':'wrong');
+}
+function markButtons(picked){
+  const btns=[...document.querySelectorAll('#options-list .opt-btn')];
+  btns.forEach(b=>b.disabled=true);
+  if(current.format==='SOM'){ btns.forEach((b,i)=>{ const want=current.answerIndices.includes(i);
+    if(want)b.classList.add('correct'); else if(picked.includes(i))b.classList.add('wrong'); }); }
+  else if(btns.length){ if(btns[current.answerIndex])btns[current.answerIndex].classList.add('correct');
+    picked.forEach(i=>{if(i!==current.answerIndex&&btns[i])btns[i].classList.add('wrong');}); }
+}
+function revealSolution(){
+  if(answered)return; answered=true; stopTimer();
+  markButtons([]);
+  if(current.format==='NE'){const inp=document.getElementById('numeric-input');inp.disabled=true;inp.value=current.numericAnswer;document.getElementById('numeric-submit').disabled=true;}
+  document.getElementById('som-submit').disabled=true;
+  record(false,true); showSolution('revealed');
+}
+function record(isCorrect,isReveal){
+  const st=getStat(current.id); st.seen++; st.totalTime+=elapsed;
+  if(isCorrect){ st.correct++; if(!peeked){st.streak++; state.streak++; state.score+=10+(elapsed<=90?5:0);} else state.score+=5; }
+  else { st.wrong++; st.streak=0; state.streak=0; }
+  sessionLog.push({q:current,correct:isCorrect,time:elapsed});
+  saveState(); updateStats();
+}
+function showSolution(status){
+  const q=current, box=document.getElementById('solution-box'), st=document.getElementById('sol-status');
+  st.textContent=status==='correct'?('Correct! ('+fmt(elapsed)+')'+(peeked?' — peek used, no streak credit':'')):
+    status==='wrong'?('Incorrect ('+fmt(elapsed)+')'+(q.format==='NE'?' — Answer: '+q.numericAnswer:'')+(q.format==='SOM'?' — no partial credit on Select One or More':'')):
+    'Solution revealed'+(q.format==='NE'?' — Answer: '+q.numericAnswer:'');
+  st.className='sol-status '+(status==='correct'?'correct':status==='wrong'?'wrong':'revealed');
+  document.getElementById('sol-group').innerHTML=q.group||q.type||'';
+  document.getElementById('sol-formula').innerHTML='<strong>'+(CONFIG.kind==='quant'?'Formula / shortcut:':'Strategy:')+'</strong> '+(q.formula||q.hint||'');
+  document.getElementById('sol-trap').innerHTML=q.trap?'<strong>Trap warning:</strong> '+q.trap:'';
+  let steps=q.steps||(q.explanation?[q.explanation]:[]);
+  let html='<strong>Why:</strong><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+  if(q.optionNotes&&q.optionNotes.length) html+='<strong>Option by option:</strong><ul>'+q.optionNotes.map((n,i)=>'<li><strong>'+'ABCDEF'[i]+':</strong> '+n+'</li>').join('')+'</ul>';
+  document.getElementById('sol-steps').innerHTML=html;
+  document.getElementById('btn-reveal').disabled=true;
+  box.classList.add('visible');
+}
+function togglePeek(){ peeked=true; const box=document.getElementById('peek-box');
+  const open=box.classList.toggle('visible');
+  document.getElementById('btn-peek').textContent=open?'Hide':CONFIG.peekLabel; }
+function nextQuestion(){
+  if(mode==='drill'){ nextItem(); return; }
+  qIndex++; nextItem();
+}
+function startTimer(){ stopTimer(); elapsed=0; updateTimer();
+  timerInt=setInterval(()=>{ if(answered)return; elapsed++; updateTimer(); },1000); }
+function stopTimer(){ if(timerInt)clearInterval(timerInt); timerInt=null; }
+function updateTimer(){
+  const pill=document.getElementById('timer-pill'), banner=document.getElementById('hard-stop-banner');
+  let label=fmt(elapsed);
+  if(sectionDeadline){ const left=Math.round((sectionDeadline-Date.now())/1000);
+    label+=' · section '+fmt(Math.max(left,0))+' left'; if(left<=0&&!answered){banner.textContent='SECTION TIME UP — guess and finish.';banner.classList.add('visible');} }
+  document.getElementById('timer-text').textContent=label;
+  pill.classList.remove('amber','danger');
+  if(elapsed>=120){pill.classList.add('danger'); if(!sectionDeadline||sectionDeadline>Date.now()){banner.textContent='HARD STOP (2:00+) — Guess & move on to protect pacing!';banner.classList.add('visible');}}
+  else if(elapsed>=90){pill.classList.add('amber'); banner.classList.remove('visible');}
+  else banner.classList.remove('visible');
+}
+function updateStats(){
+  const items=allItems(); let seen=0,correct=0,time=0,mastered=0,unique=0;
+  items.forEach(q=>{const st=state.qStats[q.id]; if(st&&st.seen){unique++;seen+=st.seen;correct+=st.correct;time+=st.totalTime; if(st.streak>=3)mastered++;}});
+  document.getElementById('stat-score').textContent=state.score;
+  document.getElementById('stat-streak').textContent=state.streak;
+  document.getElementById('stat-acc').textContent=(seen?Math.round(correct/seen*100):0)+'%';
+  document.getElementById('stat-avg').textContent=fmt(seen?time/seen:0);
+  document.getElementById('stat-mastered').textContent=mastered+'/'+items.length;
+  document.getElementById('seen-summary').textContent=unique+' of '+items.length+' attempted · completion (mastered 3-in-a-row): '+(items.length?Math.round(mastered/items.length*100):0)+'%';
+  document.getElementById('progress-fill').style.width=(items.length?mastered/items.length*100:0)+'%';
+  renderCatBars();
+}
+function renderCatBars(){
+  const cats=[...new Set(allItems().map(q=>q.category||q.type||'RC'))];
+  const c=document.getElementById('cat-bars'); c.innerHTML='';
+  cats.forEach(cat=>{ const items=allItems().filter(q=>(q.category||q.type||'RC')===cat);
+    let seen=0,correct=0; items.forEach(q=>{const st=state.qStats[q.id]; if(st){seen+=st.seen;correct+=st.correct;}});
+    const pct=seen?Math.round(correct/seen*100):0;
+    const row=document.createElement('div'); row.className='cat-bar-row';
+    row.innerHTML='<div class="cat-bar-head"><strong>'+cat+'</strong><span>'+(seen?pct+'% ('+correct+'/'+seen+')':'No attempts yet')+'</span></div><div class="track"><div class="fill '+(seen?(pct>=75?'good':pct>=50?'mid':'low'):'')+'" style="width:'+pct+'%"></div></div>';
+    c.appendChild(row); });
+}
+function toggleBreakdown(){ const b=document.getElementById('breakdown-body'); const open=b.classList.toggle('open');
+  document.getElementById('breakdown-chevron').innerHTML=open?'Hide &#9652;':'Show &#9662;'; }
+function showResetConfirm(){document.getElementById('reset-trigger').style.display='none';document.getElementById('reset-confirm').classList.add('visible');}
+function hideResetConfirm(){document.getElementById('reset-confirm').classList.remove('visible');document.getElementById('reset-trigger').style.display='inline';}
+function resetAllProgress(){ state={score:0,streak:0,qStats:{},dailyDone:{}};
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){} hideResetConfirm(); updateStats(); startMode(mode); }
+document.getElementById('numeric-input').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); if(!answered)submitNumeric(); else nextQuestion();} });
+loadState(); updateStats(); startMode('daily');
+window.__TEST__={dailyIds:d=>dailyItems(d).map(q=>q.id),gateUnlock,section1:()=>section1Items(rng(42)).map(q=>q.id),
+  section2:(hard)=>section2Items(hard,new Set(),rng(7)).map(q=>q.id),count:()=>allItems().length,
+  estimateBand,storageKey:STORAGE_KEY};
+
+</script></body></html>
