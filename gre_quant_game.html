@@ -41,7 +41,7 @@
     -webkit-overflow-scrolling: touch;
   }
   .pill {
-    flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--surface-light);
+    flex: 0 0 auto; padding: 10px 14px; min-height: 44px; border-radius: 999px; border: 1px solid var(--surface-light);
     background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
@@ -50,7 +50,7 @@
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
   }
   .tab {
-    padding: 10px 6px; border-radius: 10px; border: none; background: var(--surface);
+    padding: 12px 6px; min-height: 48px; border-radius: 10px; border: none; background: var(--surface);
     color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .tab.active { background: #2563eb; color: #fff; }
@@ -75,13 +75,13 @@
   .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
   .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   button.action {
-    padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer;
+    padding: 16px 12px; min-height: 54px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer;
     background: var(--surface-light); color: var(--text);
   }
   button.got-it { background: var(--success); color: #052e16; }
   button.review { background: var(--danger); color: #fff; }
   .quiz-opt {
-    width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px;
+    width: 100%; text-align: left; padding: 16px 14px; min-height: 58px; margin-bottom: 8px;
     border-radius: 12px; border: 1px solid var(--surface-light); background: var(--surface);
     color: var(--text); font-family: "Times New Roman", Georgia, serif; font-size: 15px; cursor: pointer;
   }
@@ -89,13 +89,24 @@
   .quiz-opt.wrong { background: rgba(239,68,68,0.22); border-color: var(--danger); }
   .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .match-btn {
-    padding: 12px 10px; border-radius: 10px; border: 1px solid var(--surface-light);
-    background: var(--surface); color: var(--text); font-size: 12.5px; cursor: pointer; min-height: 62px;
+    padding: 14px 10px; border-radius: 10px; border: 1px solid var(--surface-light);
+    background: var(--surface); color: var(--text); font-size: 13.5px; cursor: pointer; min-height: 74px;
   }
   .match-btn.formula-side { font-family: "Times New Roman", Georgia, serif; font-size: 12.5px; color: #bae6fd; }
   .match-btn.selected { border-color: var(--accent); background: rgba(56,189,248,0.18); }
   .match-btn.matched { opacity: 0.3; pointer-events: none; background: var(--success); }
   .hidden { display: none; }
+  .progress-wrap { background: var(--surface); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+  .progress-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); margin-bottom: 7px; flex-wrap: wrap; }
+  .progress-row strong { color: var(--accent); }
+  .progress-track { height: 11px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--success); border-radius: 999px; transition: width 0.3s ease; }
+  .feedback { min-height: 20px; font-size: 13.5px; line-height: 1.45; color: #cbd5e1; margin: 10px 2px; }
+  .feedback strong { color: var(--text); }
+  .reset-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12.5px; text-decoration: underline; padding: 6px 0 0; min-height: 32px; }
+  .keys-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.action:active, .pill:active, .tab:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
@@ -107,6 +118,12 @@
     <div class="stat">Score: <span id="score">0</span></div>
     <div class="stat">Streak: <span id="streak">0</span></div>
     <div class="stat">Mastered: <span id="mastered">0</span>/<span id="totalCount">0</span></div>
+    <div class="stat">Seen: <span id="seen">0</span></div>
+  </div>
+  <div class="progress-wrap" aria-label="Overall completion">
+    <div class="progress-row"><span>Overall <strong id="completion">0%</strong></span><span id="progress-detail"></span></div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-row" style="margin:7px 0 0;"><span id="filter-detail"></span><button class="reset-btn" onclick="resetProgress()">Reset progress</button></div>
   </div>
 
   <div class="filters" id="catFilters">
@@ -145,6 +162,7 @@
       <button class="action" onclick="shuffleDeck()">Shuffle</button>
       <button class="action" onclick="nextCard()">Next</button>
     </div>
+    <div class="keys-hint">Keyboard: Space = flip &bull; &larr;/&rarr; = prev/next &bull; 1 = review &bull; 2 = got it</div>
   </div>
 
   <!-- QUIZ -->
@@ -154,6 +172,7 @@
       <div class="card-front" id="quizPrompt"></div>
     </div>
     <div id="quizOptions"></div>
+    <div class="feedback" id="quizFeedback" aria-live="polite"></div>
     <div class="btn-row" style="grid-template-columns:1fr; margin-top:8px;">
       <button class="action" onclick="nextQuiz()">Next Question →</button>
     </div>
@@ -166,6 +185,7 @@
       <div id="matchNames"></div>
       <div id="matchFormulas"></div>
     </div>
+    <div class="feedback" id="matchFeedback" aria-live="polite"></div>
     <div class="btn-row" style="grid-template-columns:1fr; margin-top:12px;">
       <button class="action" onclick="initMatch()">New Round</button>
     </div>
@@ -173,19 +193,106 @@
 </div>
 
 <script>
-const ALL_CARDS = [{"id": 1, "category": "Arithmetic", "group": "Arithmetic 1", "highlighted": false, "name": "Even & Odd Rules", "formula": "E \u00b1 E = E,  O \u00b1 O = E,  E \u00b1 O = O  |  E \u00d7 anything = E,  O \u00d7 O = O", "note": "0 is even. Integers include negatives, 0, and positives."}, {"id": 2, "category": "Arithmetic", "group": "Arithmetic 1", "highlighted": false, "name": "Order of Operations (PEMDAS)", "formula": "Parentheses \u2192 Exponents \u2192 Mult/Div (L\u2192R) \u2192 Add/Sub (L\u2192R)", "note": "Be careful with \u2212x\u00b2 vs (\u2212x)\u00b2."}, {"id": 3, "category": "Arithmetic", "group": "Arithmetic 2", "highlighted": true, "name": "Sum of Integers in an Interval", "formula": "Sum = n \u00d7 (First + Last) / 2,  where n = Last \u2212 First + 1", "note": "Works for any consecutive integer range or arithmetic sequence."}, {"id": 4, "category": "Arithmetic", "group": "Arithmetic 3", "highlighted": true, "name": "# of Multiples in an Interval", "formula": "Count = (Largest Multiple \u2212 Smallest Multiple) / k + 1", "note": "Always round inward to the actual multiples of k in the interval first."}, {"id": 5, "category": "Arithmetic", "group": "Arithmetic 3", "highlighted": true, "name": "Sum of Multiples in an Interval", "formula": "Sum = Count \u00d7 (Smallest Multiple + Largest Multiple) / 2", "note": "Combine count \u00d7 average."}, {"id": 6, "category": "Arithmetic", "group": "Arithmetic 4", "highlighted": false, "name": "Division Algorithm", "formula": "N = Q \u00d7 d + r,  where 0 \u2264 r < d", "note": "Test small integers when comparing remainders on QC questions."}, {"id": 7, "category": "Arithmetic", "group": "Arithmetic 4", "highlighted": false, "name": "Smallest Primes", "formula": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29", "note": "2 is the only even prime. 1 is NOT prime."}, {"id": 8, "category": "Arithmetic", "group": "Arithmetic 5", "highlighted": true, "name": "Total Factors with PF", "formula": "If N = p\u2081\u1d43 \u00b7 p\u2082\u1d47 \u00b7 p\u2083\u1d9c,  Total Factors = (a + 1)(b + 1)(c + 1)", "note": "Add 1 to each prime exponent and multiply."}, {"id": 9, "category": "Arithmetic", "group": "Arithmetic 5", "highlighted": true, "name": "Odd Factors with PF", "formula": "Exclude the factor of 2; multiply (exponent + 1) of all odd primes", "note": "Ignore 2\u1d43 completely when counting odd factors."}, {"id": 10, "category": "Arithmetic", "group": "Arithmetic 6", "highlighted": true, "name": "Three Ringing Bells (LCM)", "formula": "Next simultaneous ring = LCM(t\u2081, t\u2082, t\u2083)", "note": "Take the highest power of every prime across all three intervals."}, {"id": 11, "category": "Arithmetic", "group": "Arithmetic 6", "highlighted": true, "name": "LCM \u00d7 GCD Relationship", "formula": "LCM(a, b) \u00d7 GCD(a, b) = a \u00d7 b", "note": "Holds for any two positive integers a and b."}, {"id": 12, "category": "Arithmetic", "group": "Arithmetic 7", "highlighted": false, "name": "Comparing Fractions (Cross-Multiply)", "formula": "a/b ? c/d  \u27fa  a\u00b7d ? b\u00b7c  (for b, d > 0)", "note": "Fastest method for QC comparisons without decimals."}, {"id": 13, "category": "Arithmetic", "group": "Arithmetic 8", "highlighted": false, "name": "Exponent Laws", "formula": "x\u1d43 \u00b7 x\u1d47 = x\u1d43\u207a\u1d47  |  x\u1d43 / x\u1d47 = x\u1d43\u207b\u1d47  |  (x\u1d43)\u1d47 = x\u1d43\u1d47  |  x\u207b\u1d43 = 1/x\u1d43", "note": "On the GRE, \u221ax always means the non-negative (principal) square root."}, {"id": 14, "category": "Arithmetic", "group": "Arithmetic 9", "highlighted": false, "name": "Units Digit Cycles", "formula": "Base 2: (2,4,8,6)  |  Base 3: (3,9,7,1)  |  Base 7: (7,9,3,1)  |  Base 8: (8,4,2,6)", "note": "Divide exponent by 4 and check remainder (rem 0 = 4th term in cycle)."}, {"id": 15, "category": "Arithmetic", "group": "Arithmetic 10", "highlighted": false, "name": "Part-to-Part Multiplier", "formula": "If A : B = 2 : 3, let A = 2x and B = 3x; Total = 5x", "note": "Always introduce a multiplier x when combining ratios with totals."}, {"id": 16, "category": "Arithmetic", "group": "Arithmetic 11", "highlighted": false, "name": "Percent Change", "formula": "% Change = [(New \u2212 Old) / Old] \u00d7 100%", "note": "Always divide by the ORIGINAL (Old) value."}, {"id": 17, "category": "Arithmetic", "group": "Arithmetic 12", "highlighted": true, "name": "Percent Of vs. Percent More", "formula": "x is P% OF y: x = (P/100)y  |  x is P% MORE than y: x = (1 + P/100)y", "note": "Example: 200% of y = 2y; 200% MORE than y = 3y."}, {"id": 18, "category": "Algebra", "group": "Algebra 1", "highlighted": true, "name": "Algebraic Identities", "formula": "(a + b)\u00b2 = a\u00b2 + 2ab + b\u00b2  |  (a \u2212 b)\u00b2 = a\u00b2 \u2212 2ab + b\u00b2", "note": "Memorize both directions for instant factoring."}, {"id": 19, "category": "Algebra", "group": "Algebra 1", "highlighted": true, "name": "Algebraic Identities II", "formula": "a\u00b2 \u2212 b\u00b2 = (a + b)(a \u2212 b)", "note": "Difference of squares is one of the highest-yield GRE traps."}, {"id": 20, "category": "Algebra", "group": "Algebra 2", "highlighted": true, "name": "Simplifying Algebraic Expressions I", "formula": "Factor out GCF first; combine like terms; cancel common factors only (never terms)", "note": "(x + y)/x \u2260 1 + y; split as 1 + y/x."}, {"id": 21, "category": "Algebra", "group": "Algebra 2", "highlighted": true, "name": "Simplifying Algebraic Expressions II", "formula": "For rational expressions: multiply by LCM of denominators or factor numerator & denominator", "note": "Watch out for domain restrictions (denominator \u2260 0)."}, {"id": 22, "category": "Algebra", "group": "Algebra 3", "highlighted": false, "name": "Absolute Value Equations", "formula": "|x \u2212 c| < d  \u27fa  c \u2212 d < x < c + d", "note": "Flip the inequality sign whenever multiplying or dividing by a negative."}, {"id": 23, "category": "Algebra", "group": "Algebra 4", "highlighted": true, "name": "The Discriminant (# of Solutions)", "formula": "\u0394 = b\u00b2 \u2212 4ac  (for ax\u00b2 + bx + c = 0)", "note": "\u0394 > 0: 2 real solutions | \u0394 = 0: 1 real solution | \u0394 < 0: 0 real solutions."}, {"id": 24, "category": "Algebra", "group": "Algebra 5", "highlighted": true, "name": "Compound Interest I (Total Balance)", "formula": "A = P(1 + r/n)^(nt)", "note": "r is annual rate as decimal; n = compounding periods/year; t = years."}, {"id": 25, "category": "Algebra", "group": "Algebra 5", "highlighted": true, "name": "Compound Interest II (Period Trap)", "formula": "For 1 period, Simple = Compound. Over 2 periods, diff = (Year 1 Interest) \u00d7 r", "note": "Compound pulls ahead strictly starting in period 2."}, {"id": 26, "category": "Algebra", "group": "Algebra 6", "highlighted": true, "name": "Working Against Each Other", "formula": "R_net = R_in \u2212 R_out = 1/t\u2081 \u2212 1/t\u2082  |  Work = R_net \u00d7 Time", "note": "Used for filling/draining tanks or competing workers."}, {"id": 27, "category": "Algebra", "group": "Algebra 6", "highlighted": true, "name": "Series III (Arithmetic & Telescoping)", "formula": "a\u2099 = a\u2081 + (n \u2212 1)d  |  S\u2099 = n(a\u2081 + a\u2099) / 2", "note": "For telescoping sums, list the first 3 and last 2 terms to spot cancellation."}, {"id": 28, "category": "Coordinate Geometry", "group": "Coordinate Geometry 1", "highlighted": false, "name": "Slope & Line Equation", "formula": "m = (y\u2082 \u2212 y\u2081) / (x\u2082 \u2212 x\u2081)  |  y = mx + b", "note": "Parallel: m\u2081 = m\u2082  |  Perpendicular: m\u2081 \u00b7 m\u2082 = \u22121."}, {"id": 29, "category": "Coordinate Geometry", "group": "Coordinate Geometry 2", "highlighted": true, "name": "Distance Between Two Points", "formula": "d = \u221a[(x\u2082 \u2212 x\u2081)\u00b2 + (y\u2082 \u2212 y\u2081)\u00b2]", "note": "Always check for 3-4-5 or 5-12-13 Pythagorean triples first."}, {"id": 30, "category": "Coordinate Geometry", "group": "Coordinate Geometry 2", "highlighted": true, "name": "Reflections Across Lines", "formula": "x-axis: (x, \u2212y)  |  y-axis: (\u2212x, y)  |  y = x: (y, x)  |  y = \u2212x: (\u2212y, \u2212x)", "note": "Origin reflection: (\u2212x, \u2212y)."}, {"id": 31, "category": "Coordinate Geometry", "group": "Coordinate Geometry 3", "highlighted": false, "name": "Midpoint Formula", "formula": "M = ((x\u2081 + x\u2082)/2, (y\u2081 + y\u2082)/2)", "note": "Average the x-coordinates and average the y-coordinates."}, {"id": 32, "category": "Coordinate Geometry", "group": "Coordinate Geometry 4", "highlighted": false, "name": "Vertex of a Parabola", "formula": "x = \u2212b / (2a),  then plug x back in to find y", "note": "Opens up if a > 0 (minimum); opens down if a < 0 (maximum)."}, {"id": 33, "category": "Coordinate Geometry", "group": "Coordinate Geometry 5", "highlighted": true, "name": "Finding the Minimum Value", "formula": "For y = a(x \u2212 h)\u00b2 + k (a > 0): minimum is k at x = h", "note": "Complete the square or use h = \u2212b/(2a)."}, {"id": 34, "category": "Coordinate Geometry", "group": "Coordinate Geometry 5", "highlighted": true, "name": "Discriminant and the Plane", "formula": "\u0394 > 0: 2 x-intercepts  |  \u0394 = 0: tangent (1)  |  \u0394 < 0: never crosses x-axis (0)", "note": "Connects algebra directly to parabola graphs."}, {"id": 35, "category": "Coordinate Geometry", "group": "Coordinate Geometry 5", "highlighted": true, "name": "Graphing Circles", "formula": "(x \u2212 h)\u00b2 + (y \u2212 k)\u00b2 = r\u00b2", "note": "Center is (h, k) and radius is r (not r\u00b2!)."}, {"id": 36, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Graphing Linear Absolute Value", "formula": "y = a|x \u2212 h| + k  \u2192  V-shape with vertex (h, k)", "note": "Slope is +a for x > h and \u2212a for x < h."}, {"id": 37, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Graphing Quadratic Absolute Value", "formula": "y = |f(x)|  \u2192  reflect any portion below the x-axis upward", "note": "All y-values become non-negative (\u2265 0)."}, {"id": 38, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Rotating 90\u00b0 About Origin", "formula": "90\u00b0 CCW: (x, y) \u2192 (\u2212y, x)  |  90\u00b0 CW: (x, y) \u2192 (y, \u2212x)", "note": "Verify quickly with a test point like (2, 0)."}, {"id": 39, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Even & Odd Functions", "formula": "Even: f(\u2212x) = f(x) (sym. y-axis)  |  Odd: f(\u2212x) = \u2212f(x) (sym. origin)", "note": "x\u00b2 and cos(x) are even; x\u00b3 and x are odd."}, {"id": 40, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Graph Shift Rules 2", "formula": "f(x \u2212 h): RIGHT h  |  f(x + h): LEFT h  |  f(x) + k: UP k  |  f(x) \u2212 k: DOWN k", "note": "Horizontal shifts inside parentheses move opposite the sign."}, {"id": 41, "category": "Geometry", "group": "Geometry 1", "highlighted": false, "name": "Parallel Lines & Angles", "formula": "Vertical angles equal; linear pair = 180\u00b0; alt. interior = equal", "note": "Never assume lines are parallel unless stated or shown."}, {"id": 42, "category": "Geometry", "group": "Geometry 2", "highlighted": true, "name": "Sum of Interior Angles", "formula": "Sum = (n \u2212 2) \u00d7 180\u00b0", "note": "n = number of sides (pentagon = 540\u00b0, hexagon = 720\u00b0)."}, {"id": 43, "category": "Geometry", "group": "Geometry 2", "highlighted": true, "name": "Interior Angle of Regular Polygon", "formula": "Angle = [(n \u2212 2) \u00d7 180\u00b0] / n  =  180\u00b0 \u2212 (360\u00b0/n)", "note": "Exterior angle is simply 360\u00b0 / n."}, {"id": 44, "category": "Geometry", "group": "Geometry 3", "highlighted": true, "name": "Angle & Opposite Side Rule", "formula": "Larger angle \u27fa longer opposite side; |a \u2212 b| < c < a + b", "note": "Triangle Inequality is heavily tested on QC."}, {"id": 45, "category": "Geometry", "group": "Geometry 3", "highlighted": true, "name": "Area of a Triangle", "formula": "A = (1/2) \u00d7 base \u00d7 height", "note": "Height must be perpendicular to the chosen base."}, {"id": 46, "category": "Geometry", "group": "Geometry 3", "highlighted": true, "name": "Triangle Congruence Rules", "formula": "SSS, SAS, ASA, AAS, HL (right triangles only)", "note": "AAA proves similarity only; SSA does NOT guarantee congruence."}, {"id": 47, "category": "Geometry", "group": "Geometry 4", "highlighted": false, "name": "Pythagorean & Triples", "formula": "a\u00b2 + b\u00b2 = c\u00b2  |  Triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25", "note": "30-60-90 sides ratio: x : x\u221a3 : 2x."}, {"id": 48, "category": "Geometry", "group": "Geometry 5", "highlighted": true, "name": "45-45-90 Triangles", "formula": "Sides ratio = x : x : x\u221a2  (hypotenuse = leg \u00d7 \u221a2)", "note": "Diagonal of a square splits it into two 45-45-90s."}, {"id": 49, "category": "Geometry", "group": "Geometry 5", "highlighted": true, "name": "Area of Equilateral Triangle", "formula": "A = (s\u00b2\u221a3) / 4  |  Height = (s\u221a3) / 2", "note": "High-yield shortcut that saves 30\u201345 seconds."}, {"id": 50, "category": "Geometry", "group": "Geometry 5", "highlighted": true, "name": "Similar Triangles Can Be Sneaky", "formula": "If side ratio = k, then perimeter ratio = k and area ratio = k\u00b2", "note": "Look for shared angles and parallel lines creating hidden similar triangles."}, {"id": 51, "category": "Geometry", "group": "Geometry 6", "highlighted": false, "name": "Trapezoid & Parallelogram Area", "formula": "Trapezoid: [(b\u2081 + b\u2082)/2] \u00d7 h  |  Parallelogram: b \u00d7 h", "note": "Rhombus area = (d\u2081 \u00d7 d\u2082) / 2."}, {"id": 52, "category": "Geometry", "group": "Geometry 7", "highlighted": false, "name": "Circumference & Area", "formula": "C = 2\u03c0r = \u03c0d  |  A = \u03c0r\u00b2", "note": "Inscribed angle on a diameter is always 90\u00b0."}, {"id": 53, "category": "Geometry", "group": "Geometry 8", "highlighted": true, "name": "Central Angle Theorem", "formula": "Central Angle = 2 \u00d7 Inscribed Angle (same intercepted arc)", "note": "Inscribed angles subtending the same arc are equal."}, {"id": 54, "category": "Geometry", "group": "Geometry 8", "highlighted": true, "name": "Length of an Arc", "formula": "Arc Length = (\u03b8 / 360\u00b0) \u00d7 2\u03c0r", "note": "Proportional fraction of the full circumference."}, {"id": 55, "category": "Geometry", "group": "Geometry 9", "highlighted": true, "name": "Area of a Sector", "formula": "Sector Area = (\u03b8 / 360\u00b0) \u00d7 \u03c0r\u00b2", "note": "Note: Sector Area / Circle Area = Arc Length / Circumference = \u03b8 / 360\u00b0."}, {"id": 56, "category": "Geometry", "group": "Geometry 10", "highlighted": true, "name": "Concentric Circles (Annulus Area)", "formula": "Shaded Ring Area = \u03c0(R\u00b2 \u2212 r\u00b2)", "note": "Outer circle area minus inner circle area (do NOT use (R \u2212 r)\u00b2!)."}, {"id": 57, "category": "Geometry", "group": "Geometry 11", "highlighted": true, "name": "Surface Area of a Rectangular Solid", "formula": "SA = 2(lw + lh + wh)  |  Volume = l \u00d7 w \u00d7 h", "note": "For a right cylinder: SA = 2\u03c0r\u00b2 + 2\u03c0rh, V = \u03c0r\u00b2h."}, {"id": 58, "category": "Geometry", "group": "Geometry 12", "highlighted": true, "name": "Longest Diagonal of a Cube", "formula": "d = s\u221a3", "note": "Face diagonal = s\u221a2; space diagonal = s\u221a3."}, {"id": 59, "category": "Geometry", "group": "Geometry 12", "highlighted": true, "name": "Longest Diagonal of a Rectangular Solid", "formula": "d = \u221a(l\u00b2 + w\u00b2 + h\u00b2)", "note": "3D extension of the Pythagorean theorem."}, {"id": 60, "category": "Data Analysis", "group": "Data Analysis 1", "highlighted": false, "name": "Average Formula", "formula": "Mean = Sum / Count  \u27fa  Sum = Mean \u00d7 Count", "note": "Always convert averages to totals (Sum) to solve missing-value problems."}, {"id": 61, "category": "Data Analysis", "group": "Data Analysis 2", "highlighted": false, "name": "IQR & Range", "formula": "Range = Max \u2212 Min  |  IQR = Q\u2083 \u2212 Q\u2081", "note": "IQR measures the spread of the middle 50% of data."}, {"id": 62, "category": "Data Analysis", "group": "Data Analysis 3", "highlighted": false, "name": "SD Shift & Scale Rules", "formula": "Adding/subtracting a constant: SD unchanged  |  Multiplying by k: SD \u00d7 |k|", "note": "GRE never makes you calculate exact SD\u2014only compare spread."}, {"id": 63, "category": "Data Analysis", "group": "Data Analysis 4", "highlighted": false, "name": "Empirical Rule (Approx.)", "formula": "\u00b11 SD \u2248 68%  |  \u00b12 SD \u2248 95%  |  \u00b13 SD \u2248 99.7%", "note": "Symmetric bell curve: Mean = Median = Mode."}, {"id": 64, "category": "Data Analysis", "group": "Data Analysis 5", "highlighted": false, "name": "Quartiles on Box Plots", "formula": "Min \u2014 Q\u2081 (25th) \u2014 Median (50th) \u2014 Q\u2083 (75th) \u2014 Max", "note": "Each section contains ~25% of the observations, regardless of visual width."}, {"id": 65, "category": "Data Analysis", "group": "Data Analysis 6", "highlighted": true, "name": "Set Unions", "formula": "A \u222a B = all elements in A, in B, or in both (counted once)", "note": "Total = Group A + Group B \u2212 Both + Neither."}, {"id": 66, "category": "Data Analysis", "group": "Data Analysis 6", "highlighted": true, "name": "Inclusion-Exclusion Principle", "formula": "|A \u222a B| = |A| + |B| \u2212 |A \u2229 B|", "note": "Prevents double-counting the overlap."}, {"id": 67, "category": "Data Analysis", "group": "Data Analysis 7", "highlighted": true, "name": "Three Overlapping Sets", "formula": "Total = A + B + C \u2212 (exactly two) \u2212 2(all three) + Neither", "note": "Watch carefully for 'only A & B' vs 'A & B' wording."}, {"id": 68, "category": "Data Analysis", "group": "Data Analysis 7", "highlighted": true, "name": "Intro to Combinatorics (FCP)", "formula": "If Task 1 has m ways and Task 2 has n ways: total = m \u00d7 n", "note": "Multiply for AND; add for mutually exclusive OR."}, {"id": 69, "category": "Data Analysis", "group": "Data Analysis 7", "highlighted": true, "name": "Permutations (Order Matters)", "formula": "P(n, k) = n! / (n \u2212 k)!  |  Arrangements with repeats: n! / (a! b! c!)", "note": "Use for rankings, passwords, and seating."}, {"id": 70, "category": "Data Analysis", "group": "Data Analysis 8", "highlighted": true, "name": "Combinations (Order Does NOT Matter)", "formula": "C(n, k) = n! / [k! (n \u2212 k)!]", "note": "Use for committees, teams, and unordered subsets."}, {"id": 71, "category": "Data Analysis", "group": "Data Analysis 8", "highlighted": true, "name": "Permutations or Combinations?", "formula": "Order matters (titles/positions) \u2192 Permutation  |  Identical roles \u2192 Combination", "note": "Quick test: swap two chosen items\u2014does it make a new outcome?"}, {"id": 72, "category": "Data Analysis", "group": "Data Analysis 9", "highlighted": false, "name": "Probability Formula", "formula": "P(E) = Favorable Outcomes / Total Equally Likely Outcomes", "note": "Independent AND: P(A)\u00b7P(B)  |  Mutually exclusive OR: P(A)+P(B)."}, {"id": 73, "category": "Data Analysis", "group": "Data Analysis 10", "highlighted": true, "name": "The Extremes of Probability", "formula": "0 \u2264 P(E) \u2264 1  |  Max P(A \u2229 B) = min(P(A), P(B))  |  Min P(A \u2229 B) = max(0, P(A)+P(B)\u22121)", "note": "Essential for QC range bounds on P(A and B)."}, {"id": 74, "category": "Data Analysis", "group": "Data Analysis 11", "highlighted": true, "name": "Probability & Combinatorics Combined", "formula": "P = [Favorable Combinations] / [Total Combinations C(n, k)]", "note": "Use combinations when picking multiple items simultaneously."}, {"id": 75, "category": "Data Analysis", "group": "Data Analysis 11", "highlighted": true, "name": "AT LEAST / AT MOST Questions", "formula": "P(at least 1) = 1 \u2212 P(none)", "note": "Always check if the complement is faster to calculate."}, {"id": 76, "category": "Data Analysis", "group": "Data Analysis 12", "highlighted": false, "name": "Conditional Probability", "formula": "P(A | B) = P(A \u2229 B) / P(B)", "note": "Shrink the denominator to only the given condition B."}];
+const ALL_CARDS = [{"id": 1, "category": "Arithmetic", "group": "Arithmetic 1", "highlighted": false, "name": "Even and Odd Rules", "formula": "Even plus or minus Even = Even. Odd plus or minus Odd = Even. Even plus or minus Odd = Odd. Even times anything = Even. Odd times Odd = Odd", "note": "0 is even. Integers include negatives, 0, and positives."}, {"id": 2, "category": "Arithmetic", "group": "Arithmetic 1", "highlighted": false, "name": "Order of Operations", "formula": "Parentheses first, then exponents, then multiply and divide left to right, then add and subtract left to right", "note": "Careful: negative x squared means the square applies to x only. Squaring negative x in parentheses squares the whole thing."}, {"id": 3, "category": "Arithmetic", "group": "Arithmetic 2", "highlighted": true, "name": "Sum of Integers in a Range", "formula": "Sum = how many numbers × (first + last) ÷ 2. How many numbers = last − first + 1", "note": "Works for any run of consecutive integers."}, {"id": 4, "category": "Arithmetic", "group": "Arithmetic 3", "highlighted": true, "name": "How Many Multiples in a Range", "formula": "Count = (largest multiple − smallest multiple) ÷ the number you are counting by, then add 1", "note": "First find the actual smallest and largest multiples inside the range."}, {"id": 5, "category": "Arithmetic", "group": "Arithmetic 3", "highlighted": true, "name": "Sum of Multiples in a Range", "formula": "Sum = count × (smallest multiple + largest multiple) ÷ 2", "note": "In short: count times the average of the first and last multiple."}, {"id": 6, "category": "Arithmetic", "group": "Arithmetic 4", "highlighted": false, "name": "Division with Remainder", "formula": "Number = quotient × divisor + remainder. The remainder is at least 0 and smaller than the divisor", "note": "Example: 17 divided by 5 gives quotient 3 and remainder 2, because 3 × 5 + 2 = 17. Test small numbers when comparing remainders."}, {"id": 7, "category": "Arithmetic", "group": "Arithmetic 4", "highlighted": false, "name": "Smallest Primes", "formula": "2, 3, 5, 7, 11, 13, 17, 19, 23, 29", "note": "2 is the only even prime. 1 is not prime."}, {"id": 8, "category": "Arithmetic", "group": "Arithmetic 5", "highlighted": true, "name": "Counting All Factors", "formula": "Write the number as primes with exponents, for example 2 to the power a times 3 to the power b. Total factors = (a + 1) × (b + 1), and so on for each prime", "note": "Add 1 to each exponent, then multiply those results together."}, {"id": 9, "category": "Arithmetic", "group": "Arithmetic 5", "highlighted": true, "name": "Counting Odd Factors", "formula": "Ignore the prime 2 completely. For each odd prime, take its exponent plus 1, then multiply those results together", "note": "Only the odd primes count when you want odd factors."}, {"id": 10, "category": "Arithmetic", "group": "Arithmetic 6", "highlighted": true, "name": "Three Ringing Bells", "formula": "Next time all three ring together = the least common multiple of the three time intervals", "note": "Take the highest power of every prime that appears in any interval."}, {"id": 11, "category": "Arithmetic", "group": "Arithmetic 6", "highlighted": true, "name": "Least Common Multiple and Greatest Common Divisor", "formula": "Least common multiple of a and b, times greatest common divisor of a and b, equals a × b", "note": "True for any two positive integers a and b."}, {"id": 12, "category": "Arithmetic", "group": "Arithmetic 7", "highlighted": false, "name": "Comparing Fractions", "formula": "To compare a over b with c over d, compare a × d with b × c. The bigger cross-product belongs to the bigger fraction", "note": "Fastest way to compare fractions without decimals, as long as both denominators are positive."}, {"id": 13, "category": "Arithmetic", "group": "Arithmetic 8", "highlighted": false, "name": "Exponent Laws", "formula": "Same base multiplied: add the exponents. Same base divided: subtract the exponents. A power raised to a power: multiply the exponents. A negative exponent means 1 divided by that power", "note": "On the GRE, the square root symbol always means the non-negative root."}, {"id": 14, "category": "Arithmetic", "group": "Arithmetic 9", "highlighted": false, "name": "Units Digit Cycles", "formula": "Powers of 2 end in 2, 4, 8, 6, repeating. Powers of 3 end in 3, 9, 7, 1. Powers of 7 end in 7, 9, 3, 1. Powers of 8 end in 8, 4, 2, 6", "note": "Divide the exponent by 4 and look at the remainder. Remainder 0 means the 4th digit in the cycle."}, {"id": 15, "category": "Arithmetic", "group": "Arithmetic 10", "highlighted": false, "name": "Ratio Multiplier", "formula": "If A to B is 2 to 3, write A = 2x and B = 3x. The total is 5x", "note": "Always add a multiplier x when a ratio meets a total."}, {"id": 16, "category": "Arithmetic", "group": "Arithmetic 11", "highlighted": false, "name": "Percent Change", "formula": "Percent change = (new − old) ÷ old × 100 percent", "note": "Always divide by the original value."}, {"id": 17, "category": "Arithmetic", "group": "Arithmetic 12", "highlighted": true, "name": "Percent Of vs. Percent More", "formula": "P percent of y means P divided by 100, times y. P percent more than y means y plus that amount", "note": "Example: 200 percent of y is 2y. 200 percent more than y is 3y."}, {"id": 18, "category": "Algebra", "group": "Algebra 1", "highlighted": true, "name": "Squaring a Sum or Difference", "formula": "(a + b)² = a² + 2ab + b². (a − b)² = a² − 2ab + b²", "note": "Know both directions so factoring is instant."}, {"id": 19, "category": "Algebra", "group": "Algebra 1", "highlighted": true, "name": "Difference of Squares", "formula": "a² − b² = (a + b) × (a − b)", "note": "One of the most tested shortcuts on the GRE."}, {"id": 20, "category": "Algebra", "group": "Algebra 2", "highlighted": true, "name": "Simplifying Expressions, Part 1", "formula": "Factor out the greatest common factor first. Combine like terms. Cancel common factors only, never single terms", "note": "Example: (x + y) divided by x is not 1 + y. Split it into 1 plus y divided by x."}, {"id": 21, "category": "Algebra", "group": "Algebra 2", "highlighted": true, "name": "Simplifying Expressions, Part 2", "formula": "With fractions, multiply through by the least common multiple of the denominators, or factor the top and bottom first", "note": "The denominator can never equal 0."}, {"id": 22, "category": "Algebra", "group": "Algebra 3", "highlighted": false, "name": "Absolute Value", "formula": "If the distance from x to c is less than d, then x sits between c − d and c + d", "note": "Flip the inequality sign whenever you multiply or divide by a negative number."}, {"id": 23, "category": "Algebra", "group": "Algebra 4", "highlighted": true, "name": "How Many Solutions a Quadratic Has", "formula": "Compute b² − 4ac for the equation a x² + b x + c = 0. Positive means 2 real solutions. Zero means 1 solution. Negative means no real solutions", "note": "This value b² − 4ac is called the discriminant."}, {"id": 24, "category": "Algebra", "group": "Algebra 5", "highlighted": true, "name": "Compound Interest: Total Balance", "formula": "Final amount = starting amount × (1 + yearly rate ÷ times compounded per year), raised to the power of (times per year × years)", "note": "Use the yearly rate as a decimal, so 5 percent is 0.05."}, {"id": 25, "category": "Algebra", "group": "Algebra 5", "highlighted": true, "name": "Compound Interest: The Period Trap", "formula": "For one period, simple and compound interest are equal. Over two periods, compound earns extra: first period interest times the rate", "note": "Compound pulls ahead starting in period 2."}, {"id": 26, "category": "Algebra", "group": "Algebra 6", "highlighted": true, "name": "Working Against Each Other", "formula": "Net rate = rate in − rate out. Each rate is 1 divided by its time alone. Work done = net rate × time", "note": "Use for filling and draining tanks, or workers undoing each other."}, {"id": 27, "category": "Algebra", "group": "Algebra 6", "highlighted": true, "name": "Arithmetic Sequences", "formula": "Last term = first term + (number of terms − 1) × common difference. Sum = number of terms × (first term + last term) ÷ 2", "note": "For cancelling sums, write the first 3 and last 2 terms to spot what cancels."}, {"id": 28, "category": "Coordinate Geometry", "group": "Coordinate Geometry 1", "highlighted": false, "name": "Slope and Line Equation", "formula": "Slope = (second y − first y) ÷ (second x − first x). A line is y = slope × x + y-intercept", "note": "Parallel lines have equal slopes. Perpendicular slopes multiply to −1."}, {"id": 29, "category": "Coordinate Geometry", "group": "Coordinate Geometry 2", "highlighted": true, "name": "Distance Between Two Points", "formula": "Distance = square root of (difference in x)² plus (difference in y)²", "note": "Check for 3-4-5 or 5-12-13 triangles first."}, {"id": 30, "category": "Coordinate Geometry", "group": "Coordinate Geometry 2", "highlighted": true, "name": "Reflections", "formula": "Across the x-axis: (x, y) becomes (x, negative y). Across the y-axis: becomes (negative x, y). Across the line y = x: swap to (y, x). Across y = negative x: becomes (negative y, negative x)", "note": "Through the origin: (x, y) becomes (negative x, negative y)."}, {"id": 31, "category": "Coordinate Geometry", "group": "Coordinate Geometry 3", "highlighted": false, "name": "Midpoint", "formula": "Midpoint x = (first x + second x) ÷ 2. Midpoint y = (first y + second y) ÷ 2", "note": "Just average the x values and average the y values."}, {"id": 32, "category": "Coordinate Geometry", "group": "Coordinate Geometry 4", "highlighted": false, "name": "Vertex of a Parabola", "formula": "Vertex x = negative b divided by 2a. Plug that x back in to find the vertex y", "note": "Opens up if a is positive, giving a minimum. Opens down if a is negative, giving a maximum."}, {"id": 33, "category": "Coordinate Geometry", "group": "Coordinate Geometry 5", "highlighted": true, "name": "Finding the Minimum Value", "formula": "For y = a × (x − h)² + k with a positive, the minimum is k, reached at x = h", "note": "Complete the square, or use h = negative b divided by 2a."}, {"id": 34, "category": "Coordinate Geometry", "group": "Coordinate Geometry 5", "highlighted": true, "name": "Quadratic Graph and Solutions", "formula": "If b² − 4ac is positive, the graph crosses the x-axis twice. If zero, it touches once. If negative, it never crosses", "note": "This connects the algebra to the parabola picture."}, {"id": 35, "category": "Coordinate Geometry", "group": "Coordinate Geometry 5", "highlighted": true, "name": "Circles on a Graph", "formula": "(x − h)² + (y − k)² = radius²", "note": "The center is (h, k). The right side is the radius squared, not the radius."}, {"id": 36, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Absolute Value Graph", "formula": "y = a × distance from x to h, plus k, makes a V shape with its corner at (h, k)", "note": "Slope is positive a to the right of h, and negative a to the left."}, {"id": 37, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Flipping a Graph Up", "formula": "Taking the absolute value of a function reflects any part below the x-axis upward", "note": "After this, every y value is 0 or positive."}, {"id": 38, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Rotating 90 Degrees", "formula": "90 degrees counterclockwise: (x, y) becomes (negative y, x). 90 degrees clockwise: (x, y) becomes (y, negative x)", "note": "Check with a simple point like (2, 0)."}, {"id": 39, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Even and Odd Functions", "formula": "Even function: replacing x with negative x gives the same result; symmetric across the y-axis. Odd function: replacing x with negative x flips the sign; symmetric through the origin", "note": "x² is even. x³ and x are odd."}, {"id": 40, "category": "Coordinate Geometry", "group": "Coordinate Geometry 6", "highlighted": true, "name": "Graph Shifts", "formula": "Replacing x with x − h moves the graph right by h. x + h moves it left by h. Adding k outside moves it up by k. Subtracting k moves it down", "note": "Horizontal shifts inside the parentheses move opposite to the sign."}, {"id": 41, "category": "Geometry", "group": "Geometry 1", "highlighted": false, "name": "Parallel Lines and Angles", "formula": "Vertical angles are equal. Angles on a straight line add to 180 degrees. Alternate interior angles are equal", "note": "Never assume lines are parallel unless it is stated or marked."}, {"id": 42, "category": "Geometry", "group": "Geometry 2", "highlighted": true, "name": "Sum of Interior Angles", "formula": "Sum = (number of sides − 2) × 180 degrees", "note": "A pentagon sums to 540 degrees. A hexagon sums to 720 degrees."}, {"id": 43, "category": "Geometry", "group": "Geometry 2", "highlighted": true, "name": "Each Angle of a Regular Polygon", "formula": "Each angle = (number of sides − 2) × 180 degrees, divided by the number of sides", "note": "Each exterior angle is simply 360 degrees divided by the number of sides."}, {"id": 44, "category": "Geometry", "group": "Geometry 3", "highlighted": true, "name": "Angles, Sides, and Triangle Inequality", "formula": "The larger angle sits opposite the longer side. Any side is shorter than the other two sides added together, and longer than their difference", "note": "The triangle inequality is heavily tested."}, {"id": 45, "category": "Geometry", "group": "Geometry 3", "highlighted": true, "name": "Area of a Triangle", "formula": "Area = one half × base × height", "note": "The height must be perpendicular to the chosen base."}, {"id": 46, "category": "Geometry", "group": "Geometry 3", "highlighted": true, "name": "When Triangles Are Congruent", "formula": "Side-side-side, side-angle-side, angle-side-angle, angle-angle-side, and hypotenuse-leg for right triangles", "note": "Three equal angles prove similarity only, not congruence. Side-side-angle does not guarantee congruence."}, {"id": 47, "category": "Geometry", "group": "Geometry 4", "highlighted": false, "name": "Pythagorean Theorem and Triples", "formula": "a² + b² = c². Common triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25", "note": "30-60-90 triangle sides are in the ratio x to x times square root of 3 to 2x."}, {"id": 48, "category": "Geometry", "group": "Geometry 5", "highlighted": true, "name": "45-45-90 Triangles", "formula": "Sides are x, x, and x times square root of 2. The hypotenuse is a leg times square root of 2", "note": "A square's diagonal splits it into two of these triangles."}, {"id": 49, "category": "Geometry", "group": "Geometry 5", "highlighted": true, "name": "Area of an Equilateral Triangle", "formula": "Area = side² × square root of 3, divided by 4. Height = side × square root of 3, divided by 2", "note": "A shortcut that saves 30 to 45 seconds."}, {"id": 50, "category": "Geometry", "group": "Geometry 5", "highlighted": true, "name": "Similar Triangles", "formula": "If sides scale by a factor k, the perimeter also scales by k, and the area scales by k²", "note": "Look for shared angles and parallel lines creating hidden similar triangles."}, {"id": 51, "category": "Geometry", "group": "Geometry 6", "highlighted": false, "name": "Trapezoid and Parallelogram Area", "formula": "Trapezoid area = average of the two parallel sides × height. Parallelogram area = base × height", "note": "Rhombus area = first diagonal × second diagonal, divided by 2."}, {"id": 52, "category": "Geometry", "group": "Geometry 7", "highlighted": false, "name": "Circle Circumference and Area", "formula": "Circumference = 2 × π × radius. Area = π × radius²", "note": "An angle inscribed in a semicircle is always 90 degrees."}, {"id": 53, "category": "Geometry", "group": "Geometry 8", "highlighted": true, "name": "Central Angle Theorem", "formula": "A central angle is twice the inscribed angle that cuts the same arc", "note": "Inscribed angles cutting the same arc are equal."}, {"id": 54, "category": "Geometry", "group": "Geometry 8", "highlighted": true, "name": "Length of an Arc", "formula": "Arc length = (angle ÷ 360 degrees) × circumference, which is 2 × π × radius", "note": "It is the same fraction of the full circumference as the angle is of 360 degrees."}, {"id": 55, "category": "Geometry", "group": "Geometry 9", "highlighted": true, "name": "Area of a Sector", "formula": "Sector area = (angle ÷ 360 degrees) × π × radius²", "note": "Sector area over circle area equals arc length over circumference, both equal to angle over 360 degrees."}, {"id": 56, "category": "Geometry", "group": "Geometry 10", "highlighted": true, "name": "Ring Between Two Circles", "formula": "Ring area = π × (outer radius² − inner radius²)", "note": "Outer circle area minus inner circle area. Do not square the difference of the radii."}, {"id": 57, "category": "Geometry", "group": "Geometry 11", "highlighted": true, "name": "Box Surface Area and Volume", "formula": "Surface area = 2 × (length×width + length×height + width×height). Volume = length × width × height", "note": "For a cylinder: surface area = 2π radius² + 2π radius × height. Volume = π radius² × height."}, {"id": 58, "category": "Geometry", "group": "Geometry 12", "highlighted": true, "name": "Longest Diagonal of a Cube", "formula": "Diagonal = side × square root of 3", "note": "Face diagonal is side × square root of 2. Space diagonal is side × square root of 3."}, {"id": 59, "category": "Geometry", "group": "Geometry 12", "highlighted": true, "name": "Longest Diagonal of a Box", "formula": "Diagonal = square root of length² + width² + height²", "note": "The Pythagorean theorem extended to 3 dimensions."}, {"id": 60, "category": "Data Analysis", "group": "Data Analysis 1", "highlighted": false, "name": "Averages", "formula": "Mean = sum ÷ count, so sum = mean × count", "note": "Convert averages to totals to solve missing-value problems."}, {"id": 61, "category": "Data Analysis", "group": "Data Analysis 2", "highlighted": false, "name": "Range and Interquartile Range", "formula": "Range = maximum − minimum. Interquartile range = third quartile − first quartile", "note": "The interquartile range covers the spread of the middle 50 percent of the data."}, {"id": 62, "category": "Data Analysis", "group": "Data Analysis 3", "highlighted": false, "name": "Standard Deviation: Shift and Scale", "formula": "Adding or subtracting a constant does not change standard deviation. Multiplying every value by k multiplies standard deviation by the size of k", "note": "The GRE asks you to compare spread, not calculate exact standard deviation."}, {"id": 63, "category": "Data Analysis", "group": "Data Analysis 4", "highlighted": false, "name": "Empirical Rule", "formula": "About 68 percent of data lies within 1 standard deviation of the mean, about 95 percent within 2, and about 99.7 percent within 3", "note": "On a symmetric bell curve, mean, median, and mode are equal."}, {"id": 64, "category": "Data Analysis", "group": "Data Analysis 5", "highlighted": false, "name": "Quartiles on Box Plots", "formula": "From left to right: minimum, first quartile (25th percentile), median (50th), third quartile (75th), maximum", "note": "Each section holds about 25 percent of the values, no matter how wide it looks."}, {"id": 65, "category": "Data Analysis", "group": "Data Analysis 6", "highlighted": true, "name": "Combining Two Groups", "formula": "Everyone in group A, group B, or both, counted once. Total = group A + group B − both + neither", "note": "Subtract the overlap so nobody is counted twice."}, {"id": 66, "category": "Data Analysis", "group": "Data Analysis 6", "highlighted": true, "name": "Counting With Overlap", "formula": "People in A or B = people in A + people in B − people in both", "note": "This prevents double-counting the overlap."}, {"id": 67, "category": "Data Analysis", "group": "Data Analysis 7", "highlighted": true, "name": "Three Overlapping Groups", "formula": "Total = A + B + C − people in exactly two groups − 2 × people in all three + neither", "note": "Watch the wording: only A and B is different from A and B."}, {"id": 68, "category": "Data Analysis", "group": "Data Analysis 7", "highlighted": true, "name": "Counting Choices", "formula": "If step 1 has m ways and step 2 has n ways, together there are m × n ways", "note": "Multiply for AND. Add for separate OR choices."}, {"id": 69, "category": "Data Analysis", "group": "Data Analysis 7", "highlighted": true, "name": "Permutations: Order Matters", "formula": "Arrangements of k items chosen from n = n factorial divided by (n − k) factorial. With repeated items, divide by the factorial of each repeat count", "note": "Factorial means multiply down to 1: 4 factorial = 4 × 3 × 2 × 1. Use for rankings, passwords, and seating."}, {"id": 70, "category": "Data Analysis", "group": "Data Analysis 8", "highlighted": true, "name": "Combinations: Order Does Not Matter", "formula": "Groups of k chosen from n = n factorial divided by k factorial times (n − k) factorial", "note": "Use for committees, teams, and unordered groups."}, {"id": 71, "category": "Data Analysis", "group": "Data Analysis 8", "highlighted": true, "name": "Permutation or Combination?", "formula": "Order matters, like titles or positions: permutation. Identical roles: combination", "note": "Quick test: swap two chosen items. If that makes a new outcome, order matters."}, {"id": 72, "category": "Data Analysis", "group": "Data Analysis 9", "highlighted": false, "name": "Probability Basics", "formula": "Probability = favorable outcomes ÷ total equally likely outcomes", "note": "For independent events, multiply the probabilities for AND. For events that cannot both happen, add them for OR."}, {"id": 73, "category": "Data Analysis", "group": "Data Analysis 10", "highlighted": true, "name": "Probability Limits", "formula": "Every probability is between 0 and 1. The chance of both A and B is at most the smaller of the two chances, and at least the larger of 0 and the two chances added together minus 1", "note": "Useful for bounding the chance that both events happen."}, {"id": 74, "category": "Data Analysis", "group": "Data Analysis 11", "highlighted": true, "name": "Probability With Combinations", "formula": "Probability = favorable combinations ÷ total combinations", "note": "Use combinations when picking several items at once."}, {"id": 75, "category": "Data Analysis", "group": "Data Analysis 11", "highlighted": true, "name": "At Least and At Most", "formula": "Chance of at least 1 = 1 − chance of none", "note": "Always check whether the opposite case, none, is faster to calculate. At most works the same way from the other side."}, {"id": 76, "category": "Data Analysis", "group": "Data Analysis 12", "highlighted": false, "name": "Conditional Probability", "formula": "Chance of A given B = chance of both A and B, divided by chance of B", "note": "Shrink the total to only the cases where B already happened."}];
+// ---- Offline memory (localStorage) ----
+// Per-card stats: {seen, correct, wrong, streak, lastSeen}. Mastered =
+// 3 correct in a row; a miss resets the streak and un-masters the card.
+// Migrates the old 'greQuantMastered' list on first run.
+const STORAGE_KEY = 'greQuantProgressV1';
+let cardStats = {};
 let score = 0, streak = 0;
-let masteredIds = new Set(JSON.parse(localStorage.getItem('greQuantMastered') || '[]'));
+let masteredIds = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved) {
+    cardStats = saved.cardStats || {};
+    score = saved.score || 0;
+    streak = saved.streak || 0;
+    masteredIds = new Set(saved.mastered || []);
+  } else {
+    const legacy = JSON.parse(localStorage.getItem('greQuantMastered') || '[]');
+    legacy.forEach(id => {
+      masteredIds.add(id);
+      cardStats[id] = { seen: 3, correct: 3, wrong: 0, streak: 3, lastSeen: 0 };
+    });
+  }
+} catch (e) { /* corrupted/blocked storage: start fresh, game still works */ }
+
+function saveMastered() { saveProgress(); }
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      cardStats, score, streak, mastered: [...masteredIds]
+    }));
+    localStorage.setItem('greQuantMastered', JSON.stringify([...masteredIds]));
+  } catch (e) { /* storage unavailable */ }
+}
+function statsFor(id) {
+  if (!cardStats[id]) cardStats[id] = { seen: 0, correct: 0, wrong: 0, streak: 0, lastSeen: 0 };
+  return cardStats[id];
+}
+function recordAnswer(id, correct) {
+  const st = statsFor(id);
+  st.seen++;
+  st.lastSeen = Date.now();
+  if (correct) {
+    st.correct++; st.streak++;
+    if (st.streak >= 3) masteredIds.add(id);
+  } else {
+    st.wrong++; st.streak = 0;
+    masteredIds.delete(id);
+  }
+  saveProgress();
+}
+// Weak/unseen cards surface more; mastered cards are deprioritized, not excluded.
+function weightFor(card) {
+  const st = cardStats[card.id];
+  if (!st || st.seen === 0) return 6;
+  const accuracy = st.correct / st.seen;
+  let w = 1 + st.wrong * 2 + (1 - accuracy) * 4;
+  const daysSince = (Date.now() - (st.lastSeen || 0)) / 86400000;
+  w += Math.min(daysSince, 7) * 0.15;
+  if (masteredIds.has(card.id)) w *= 0.15;
+  return Math.max(w, 0.1);
+}
+function weightedPick(pool) {
+  let total = 0;
+  const weights = pool.map(c => { const w = weightFor(c); total += w; return w; });
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+function weightedSample(pool, n) {
+  const remaining = [...pool], out = [];
+  while (out.length < Math.min(n, pool.length)) {
+    const pick = weightedPick(remaining);
+    out.push(pick);
+    remaining.splice(remaining.indexOf(pick), 1);
+  }
+  return out;
+}
+function weightedOrder(pool) {
+  return pool
+    .map(card => ({ card, key: Math.pow(Math.random(), 1 / weightFor(card)) }))
+    .sort((a, b) => b.key - a.key)
+    .map(x => x.card);
+}
+function resetProgress() {
+  if (!confirm('Reset all quant progress (score, streak, per-card memory)?')) return;
+  cardStats = {}; score = 0; streak = 0; masteredIds = new Set();
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('greQuantMastered');
+  } catch (e) {}
+  rebuildDeck();
+}
+
 let currentCat = 'All';
 let onlyHL = false;
-let deck = [...ALL_CARDS];
+let deck = weightedOrder(ALL_CARDS);
 let cardIdx = 0;
 let flipped = false;
 let mode = 'flash';
-
-function saveMastered() {
-  localStorage.setItem('greQuantMastered', JSON.stringify([...masteredIds]));
-}
 
 function updateStats() {
   document.getElementById('score').textContent = score;
@@ -193,11 +300,23 @@ function updateStats() {
   document.getElementById('totalCount').textContent = deck.length;
   const m = deck.filter(c => masteredIds.has(c.id)).length;
   document.getElementById('mastered').textContent = m;
+  const seenCount = ALL_CARDS.filter(c => cardStats[c.id] && cardStats[c.id].seen > 0).length;
+  document.getElementById('seen').textContent = seenCount;
+  const pct = Math.round((masteredIds.size / ALL_CARDS.length) * 100);
+  document.getElementById('completion').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-detail').textContent =
+    `${masteredIds.size}/${ALL_CARDS.length} mastered \u2022 ${seenCount} seen`;
+  const filterPct = deck.length ? Math.round((m / deck.length) * 100) : 0;
+  document.getElementById('filter-detail').textContent =
+    `This filter: ${m}/${deck.length} mastered (${filterPct}%)`;
+  saveProgress();
 }
 
 function rebuildDeck() {
   deck = ALL_CARDS.filter(c => (currentCat === 'All' || c.category === currentCat) && (!onlyHL || c.highlighted));
   if (deck.length === 0) deck = [...ALL_CARDS];
+  deck = weightedOrder(deck); // weak/unseen cards first
   cardIdx = 0;
   flipped = false;
   updateStats();
@@ -234,7 +353,9 @@ function renderFlash() {
   const c = deck[cardIdx];
   const box = document.getElementById('flashCard');
   box.classList.toggle('hl-border', c.highlighted);
-  document.getElementById('cardMeta').innerHTML = `${c.group} &bull; Card ${cardIdx+1} of ${deck.length}` + (c.highlighted ? ' <span class="badge-hl">Focus</span>' : '');
+  const st = cardStats[c.id];
+  const status = masteredIds.has(c.id) ? 'Mastered' : (!st || st.seen === 0 ? 'New' : `Streak ${st.streak}/3`);
+  document.getElementById('cardMeta').innerHTML = `${c.group} &bull; Card ${cardIdx+1} of ${deck.length} &bull; ${status}` + (c.highlighted ? ' <span class="badge-hl">Focus</span>' : '');
   document.getElementById('cardFront').textContent = c.name;
   document.getElementById('cardFormula').textContent = c.formula;
   document.getElementById('cardNote').textContent = c.note;
@@ -247,27 +368,25 @@ function flipCard() { flipped = !flipped; renderFlash(); }
 function nextCard() { cardIdx = (cardIdx + 1) % deck.length; flipped = false; renderFlash(); }
 function prevCard() { cardIdx = (cardIdx - 1 + deck.length) % deck.length; flipped = false; renderFlash(); }
 function shuffleDeck() {
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
+  deck = weightedOrder(deck); // weak/unseen cards toward the front
   cardIdx = 0; flipped = false; renderFlash();
 }
 function markCard(known) {
   const c = deck[cardIdx];
-  if (known) { masteredIds.add(c.id); score += 10; streak++; }
-  else { masteredIds.delete(c.id); streak = 0; }
-  saveMastered(); updateStats(); nextCard();
+  recordAnswer(c.id, known);
+  if (known) { score += 10; streak++; } else { streak = 0; }
+  updateStats(); nextCard();
 }
 
 // Quiz
 let quizAns = null;
 function nextQuiz() {
   const pool = deck.length >= 4 ? deck : ALL_CARDS;
-  const target = pool[Math.floor(Math.random() * pool.length)];
+  const target = weightedPick(pool);
   quizAns = target.id;
   document.getElementById('quizMeta').textContent = `${target.group} • ${target.category}`;
   document.getElementById('quizPrompt').textContent = target.name;
+  document.getElementById('quizFeedback').textContent = '';
   const opts = [target];
   while (opts.length < 4) {
     const pick = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
@@ -283,13 +402,16 @@ function nextQuiz() {
     btn.onclick = () => {
       if (btn.dataset.done) return;
       document.querySelectorAll('.quiz-opt').forEach(b => b.dataset.done = '1');
+      const fb = document.getElementById('quizFeedback');
       if (o.id === quizAns) {
         btn.classList.add('correct');
-        score += 15; streak++; masteredIds.add(o.id); saveMastered();
+        score += 15; streak++; recordAnswer(o.id, true);
+        fb.innerHTML = `<strong>Correct.</strong> ${target.note}`;
       } else {
         btn.classList.add('wrong');
-        streak = 0;
+        streak = 0; recordAnswer(quizAns, false);
         Array.from(cont.children).forEach((b, i) => { if (opts[i].id === quizAns) b.classList.add('correct'); });
+        fb.innerHTML = `<strong>Not quite.</strong> ${target.name}: ${target.formula} \u2014 ${target.note}`;
       }
       updateStats();
     };
@@ -298,10 +420,11 @@ function nextQuiz() {
 }
 
 // Speed Match
-let selName = null, selForm = null;
+let selName = null, selForm = null, matchCount = 0;
 function initMatch() {
-  selName = null; selForm = null;
-  const pool = [...(deck.length >= 5 ? deck : ALL_CARDS)].sort(() => Math.random() - 0.5).slice(0, 5);
+  selName = null; selForm = null; matchCount = 0;
+  document.getElementById('matchFeedback').textContent = '';
+  const pool = weightedSample(deck.length >= 5 ? deck : ALL_CARDS, 5);
   const names = [...pool].sort(() => Math.random() - 0.5);
   const forms = [...pool].sort(() => Math.random() - 0.5);
   const nEl = document.getElementById('matchNames');
@@ -334,14 +457,37 @@ function checkMatch() {
   if (!selName || !selForm) return;
   if (selName.dataset.id === selForm.dataset.id) {
     selName.classList.add('matched'); selForm.classList.add('matched');
-    score += 20; streak++; masteredIds.add(Number(selName.dataset.id)); saveMastered();
+    score += 20; streak++; matchCount++;
+    recordAnswer(Number(selName.dataset.id), true);
+    document.getElementById('matchFeedback').textContent =
+      matchCount >= 5 ? 'Round cleared — nice work. Tap New Round for another set.' : `Matched ${matchCount} of 5.`;
   } else {
     streak = 0;
+    recordAnswer(Number(selName.dataset.id), false);
+    document.getElementById('matchFeedback').textContent = 'Not a match — that card will come up more often until it sticks.';
+    const a = selName, b = selForm;
+    a.style.borderColor = 'var(--danger)'; b.style.borderColor = 'var(--danger)';
+    setTimeout(() => { a.style.borderColor = ''; b.style.borderColor = ''; }, 450);
   }
   selName.classList.remove('selected'); selForm.classList.remove('selected');
   selName = null; selForm = null;
   updateStats();
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (mode === 'flash') {
+    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+    else if (e.key === 'ArrowRight') nextCard();
+    else if (e.key === 'ArrowLeft') prevCard();
+    else if (e.key === '1') markCard(false);
+    else if (e.key === '2') markCard(true);
+  } else if (mode === 'quiz' && (e.key === 'Enter' || e.code === 'Space')) {
+    e.preventDefault(); nextQuiz();
+  } else if (mode === 'match' && e.key === 'Enter') {
+    initMatch();
+  }
+});
 
 updateStats();
 renderFlash();
